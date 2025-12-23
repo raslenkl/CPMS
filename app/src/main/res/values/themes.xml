@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.CPMS" parent="android:Theme.Material.Light.NoActionBar" >
+    <!-- res/values/themes.xml -->
+        <item name="windowSplashScreenBackground">#664FA3</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/logo</item>
+        <item name="windowSplashScreenAnimationDuration">600</item>
+        <item name="windowSplashScreenIconBackgroundColor">@android:color/holo_purple</item>
+        <item name="postSplashScreenTheme">@style/Theme.CPMS</item>
+    </style>
+</resources>

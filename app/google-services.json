@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "340584359819",
+    "project_id": "cpms-213dd",
+    "storage_bucket": "cpms-213dd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:340584359819:android:60006e961cf6f488b3718e",
+        "android_client_info": {
+          "package_name": "com.example.cpms"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDzipRNAxGEEPQMkXFTuxwkil_SgoIxoYA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
