@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.cpms.components.AddTaskPopup
 import com.example.cpms.components.AssignTaskPopup
+import com.example.cpms.components.EditProjectPopup
 import com.example.cpms.components.getStatusColor
 import com.example.cpms.ui.theme.*
 import com.example.cpms.utils.ImageUtils
@@ -67,6 +68,7 @@ fun ProjectDetailsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    var showEditProjectPopup by remember { mutableStateOf(false) }
     var showAddTaskPopup by remember { mutableStateOf(false) }
     var taskToAssign by remember { mutableStateOf<Map<String, Any>?>(null) }
     var companyId by remember { mutableStateOf<String?>(null) }
@@ -134,6 +136,9 @@ fun ProjectDetailsScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
                     )
+                }
+                IconButton(onClick = { showEditProjectPopup = true }) {
+                    Icon(Icons.Default.Edit, contentDescription = "Edit Project", tint = MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -394,6 +399,14 @@ fun ProjectDetailsScreen(
     }
 
     // POPUPS
+    // EDIT PROJECT POPUP
+    if (showEditProjectPopup) {
+        EditProjectPopup(
+            projectId = projectId,
+            projectData = projectData,
+            onDismiss = { showEditProjectPopup = false }
+        )
+    }
     if (showAddTaskPopup) {
         AddTaskPopup(
             projectId = projectId,
@@ -738,3 +751,4 @@ fun TaskCard(
         }
     }
 }
+
