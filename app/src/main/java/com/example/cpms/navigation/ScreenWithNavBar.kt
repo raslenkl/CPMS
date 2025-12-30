@@ -3,15 +3,16 @@ package com.example.cpms.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cpms.components.BottomNavigationBar
-import com.example.cpms.ui.theme.*
 import com.example.cpms.viewmodel.ChatViewModel
 import com.google.firebase.auth.FirebaseAuth
 
@@ -19,7 +20,7 @@ import com.google.firebase.auth.FirebaseAuth
 fun ScreenWithNavBar(
     navController: NavHostController,
     selectedItem: String,
-    chatViewModel: ChatViewModel = viewModel(), // NEW: ChatViewModel parameter
+    chatViewModel: ChatViewModel = viewModel(),
     content: @Composable () -> Unit
 ) {
     var selected by remember { mutableStateOf(selectedItem) }
@@ -28,7 +29,7 @@ fun ScreenWithNavBar(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DashboardBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Main content
         Box(
@@ -77,7 +78,7 @@ fun ScreenWithNavBar(
                         }
                     }
                 },
-                chatViewModel = chatViewModel // NEW: Pass ChatViewModel
+                chatViewModel = chatViewModel
             )
         }
 
@@ -85,8 +86,19 @@ fun ScreenWithNavBar(
         if (showLogoutDialog) {
             AlertDialog(
                 onDismissRequest = { showLogoutDialog = false },
-                title = { Text("Logout?", color = TextWhite) },
-                text = { Text("Are you sure you want to log out?", color = TextWhite) },
+                title = {
+                    Text(
+                        "Logout?",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Text(
+                        "Are you sure you want to log out?",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
                 confirmButton = {
                     TextButton(
                         onClick = {
@@ -95,23 +107,31 @@ fun ScreenWithNavBar(
 
                             // Navigate to Welcome with complete clear
                             navController.navigate(Screen.Welcome.route) {
-                                // Remove all screens from back stack
                                 popUpTo(navController.graph.id) {
                                     inclusive = true
                                 }
                                 launchSingleTop = true
                             }
-                        }
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        )
                     ) {
-                        Text("Yes", color = TextWhite)
+                        Text("Yes", fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showLogoutDialog = false }) {
-                        Text("Cancel", color = ProgressBarColor)
+                    TextButton(
+                        onClick = { showLogoutDialog = false },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text("Cancel")
                     }
                 },
-                containerColor = DarkSurface,
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(20.dp),
                 tonalElevation = 8.dp
             )
         }

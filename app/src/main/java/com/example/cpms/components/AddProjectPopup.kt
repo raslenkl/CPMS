@@ -2,26 +2,17 @@
 package com.example.cpms.components
 
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.cpms.ui.theme.AddProject
-import com.example.cpms.ui.theme.ProgressBarColor
-import com.example.cpms.ui.theme.ProgressBarColor2
-import com.example.cpms.ui.theme.CardBackground2
-import com.example.cpms.ui.theme.TextWhite
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -48,8 +39,8 @@ fun AddProjectPopup(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = CardBackground2,
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth(0.95f)
@@ -64,9 +55,9 @@ fun AddProjectPopup(
             ) {
                 Text(
                     text = "Add New Project",
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AddProject
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 OutlinedTextField(
@@ -75,7 +66,11 @@ fun AddProjectPopup(
                     label = { Text("Project Title *") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 OutlinedTextField(
@@ -84,7 +79,11 @@ fun AddProjectPopup(
                     label = { Text("Client Name") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 OutlinedTextField(
@@ -95,7 +94,11 @@ fun AddProjectPopup(
                         .fillMaxWidth()
                         .height(100.dp),
                     maxLines = 4,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 // Status Dropdown
@@ -112,7 +115,11 @@ fun AddProjectPopup(
                         modifier = Modifier
                             .menuAnchor()
                             .fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
+                        )
                     )
                     ExposedDropdownMenu(
                         expanded = statusExpanded,
@@ -134,7 +141,7 @@ fun AddProjectPopup(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         "Progress: $progress%",
-                        color = AddProject,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium
                     )
                     Slider(
@@ -143,14 +150,18 @@ fun AddProjectPopup(
                         valueRange = 0f..100f,
                         steps = 99,
                         colors = SliderDefaults.colors(
-                            thumbColor = AddProject,
-                            activeTrackColor = ProgressBarColor
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.secondary
                         )
                     )
                 }
 
                 if (error.isNotEmpty()) {
-                    Text(error, color = Color.Red, modifier = Modifier.padding(top = 8.dp))
+                    Text(
+                        error,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -172,7 +183,6 @@ fun AddProjectPopup(
                             return@Button
                         }
 
-                        // Get user's companyId
                         db.collection("users").document(uid).get()
                             .addOnSuccessListener { userDoc ->
                                 val companyId = userDoc.getString("companyId")
@@ -191,13 +201,11 @@ fun AddProjectPopup(
                                     "createdAt" to Timestamp.now()
                                 )
 
-                                // Save to company subcollection
                                 db.collection("companies")
                                     .document(companyId)
                                     .collection("projects")
                                     .add(projectData)
                                     .addOnSuccessListener { projectRef ->
-                                        // 🔹 Create project chat
                                         val projectChatData = hashMapOf(
                                             "name" to title,
                                             "type" to "project",
@@ -210,9 +218,8 @@ fun AddProjectPopup(
                                         db.collection("companies")
                                             .document(companyId)
                                             .collection("chats")
-                                            .document("project_${projectRef.id}") // stable ID
+                                            .document("project_${projectRef.id}")
                                             .set(projectChatData)
-
 
                                         Toast.makeText(context, "Project added successfully!", Toast.LENGTH_SHORT).show()
                                         onDismiss()
@@ -232,17 +239,23 @@ fun AddProjectPopup(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AddProject)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     if (loading) {
-                        CircularProgressIndicator(color = TextWhite, modifier = Modifier.size(24.dp))
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(24.dp)
+                        )
                     } else {
-                        Text("Add Project", color = TextWhite, fontSize = 18.sp)
+                        Text("Add Project", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel", color = AddProject)
+                    Text("Cancel", color = MaterialTheme.colorScheme.primary)
                 }
             }
         }

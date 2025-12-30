@@ -1,6 +1,7 @@
 // screens/CompanySetupScreen.kt
 package com.example.cpms.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -22,7 +22,6 @@ import com.example.cpms.navigation.Screen
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import android.widget.Toast
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,17 +41,24 @@ fun CompanySetupScreen(navController: NavController) {
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF664FA3), Color(0xFF4A148C))
+                Brush.linearGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.secondary
+                    )
                 )
             )
-            .padding(32.dp),
+            .padding(24.dp)
+            .padding(top = 30.dp),
         contentAlignment = Alignment.Center
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
                 modifier = Modifier.padding(32.dp),
@@ -62,10 +68,20 @@ fun CompanySetupScreen(navController: NavController) {
                     "Create Your Company",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF4A148C)
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.headlineMedium
                 )
 
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    "Set up your construction management workspace",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(Modifier.height(32.dp))
 
                 OutlinedTextField(
                     value = companyName,
@@ -73,19 +89,30 @@ fun CompanySetupScreen(navController: NavController) {
                     label = { Text("Company Name *") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 Spacer(Modifier.height(16.dp))
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     OutlinedTextField(
                         value = firstName,
                         onValueChange = { firstName = it.trim() },
                         label = { Text("First Name *") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
+                        )
                     )
 
                     OutlinedTextField(
@@ -94,7 +121,11 @@ fun CompanySetupScreen(navController: NavController) {
                         label = { Text("Last Name *") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
+                        )
                     )
                 }
 
@@ -106,7 +137,11 @@ fun CompanySetupScreen(navController: NavController) {
                     label = { Text("Email *") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -118,7 +153,11 @@ fun CompanySetupScreen(navController: NavController) {
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -130,15 +169,20 @@ fun CompanySetupScreen(navController: NavController) {
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 if (error.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         text = error,
-                        color = Color.Red,
+                        color = MaterialTheme.colorScheme.error,
                         fontSize = 14.sp,
-                        modifier = Modifier.padding(top = 8.dp)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -190,7 +234,8 @@ fun CompanySetupScreen(navController: NavController) {
                                                         "companyId" to companyId,
                                                         "createdAt" to Timestamp.now()
                                                     )
-                                                    // 🔹 Create default company chat
+
+                                                    // Create default company chat
                                                     val companyChatData = hashMapOf(
                                                         "name" to "Company Chat",
                                                         "type" to "company",
@@ -203,16 +248,18 @@ fun CompanySetupScreen(navController: NavController) {
                                                     db.collection("companies")
                                                         .document(companyId)
                                                         .collection("chats")
-                                                        .document("company_chat") // fixed ID
+                                                        .document("company_chat")
                                                         .set(companyChatData)
-
-
 
                                                     db.collection("users")
                                                         .document(uid)
                                                         .set(userData)
                                                         .addOnSuccessListener {
-                                                            Toast.makeText(context, "Company created successfully!", Toast.LENGTH_SHORT).show()
+                                                            Toast.makeText(
+                                                                context,
+                                                                "Company created successfully!",
+                                                                Toast.LENGTH_SHORT
+                                                            ).show()
                                                             loading = false
 
                                                             navController.navigate(Screen.Dashboard.route) {
@@ -242,21 +289,37 @@ fun CompanySetupScreen(navController: NavController) {
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A148C))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
                 ) {
                     if (loading) {
-                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(24.dp)
+                        )
                     } else {
-                        Text("Create Company", color = Color.White, fontSize = 18.sp)
+                        Text(
+                            "Create Company",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Default.ArrowForward, contentDescription = null, tint = Color.White)
+                        Icon(
+                            Icons.Default.ArrowForward,
+                            contentDescription = null
+                        )
                     }
                 }
 
                 Spacer(Modifier.height(16.dp))
 
                 TextButton(onClick = { navController.popBackStack() }) {
-                    Text("Cancel", color = Color(0xFF4A148C))
+                    Text(
+                        "Cancel",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
         }

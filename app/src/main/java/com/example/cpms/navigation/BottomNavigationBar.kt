@@ -5,19 +5,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.cpms.ui.theme.NavBarColor
-import com.example.cpms.ui.theme.NavIconSelected
-import com.example.cpms.ui.theme.NavIconUnselected
 import com.example.cpms.viewmodel.ChatViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -28,9 +24,9 @@ import kotlinx.coroutines.tasks.await
 fun BottomNavigationBar(
     selectedItem: String,
     onItemSelected: (String) -> Unit,
-    chatViewModel: ChatViewModel = viewModel() // ADD THIS PARAMETER
+    chatViewModel: ChatViewModel = viewModel()
 ) {
-    var notificationUnreadCount by remember { mutableStateOf(0) }
+    var notificationUnreadCount by remember { mutableIntStateOf(0) }
     var userRole by remember { mutableStateOf<String?>(null) }
     val currentUid = FirebaseAuth.getInstance().currentUser?.uid
     val scope = rememberCoroutineScope()
@@ -64,7 +60,7 @@ fun BottomNavigationBar(
             }
     }
 
-    // NEW: Initialize chat unread count listener
+    // Initialize chat unread count listener
     LaunchedEffect(currentUid) {
         if (currentUid != null) {
             scope.launch {
@@ -74,7 +70,7 @@ fun BottomNavigationBar(
         }
     }
 
-    // NEW: Get total chat unread count from ChatViewModel
+    // Get total chat unread count from ChatViewModel
     val chatUnreadCount = chatViewModel.totalUnreadCount.value
 
     Box(
@@ -85,14 +81,17 @@ fun BottomNavigationBar(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .height(60.dp),
-            shape = RoundedCornerShape(30.dp),
-            shadowElevation = 10.dp,
-            color = NavBarColor
+                .fillMaxWidth(0.9f)
+                .height(72.dp),
+            shape = RoundedCornerShape(36.dp),
+            shadowElevation = 16.dp,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 3.dp
         ) {
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -104,31 +103,53 @@ fun BottomNavigationBar(
                 }
 
                 items.forEach { item ->
-                    Box(contentAlignment = Alignment.Center) {
-                        IconButton(onClick = { onItemSelected(item) }) {
-                            Icon(
-                                imageVector = when (item) {
-                                    "Dashboard" -> Icons.Outlined.Speed
-                                    "Tasks" -> Icons.Default.Assignment
-                                    "Chat" -> Icons.Default.Chat
-                                    "Notify" -> Icons.Default.Notifications
-                                    "Logout" -> Icons.Default.ExitToApp
-                                    else -> Icons.Default.Person
-                                },
-                                contentDescription = item,
-                                tint = if (selectedItem == item) NavIconSelected else NavIconUnselected,
-                                modifier = Modifier.size(28.dp)
-                            )
+                    val isSelected = selectedItem == item
+
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Surface(
+                            onClick = { onItemSelected(item) },
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (isSelected)
+                                MaterialTheme.colorScheme.primaryContainer
+                            else
+                                MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.padding(4.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = when (item) {
+                                        "Dashboard" -> if (isSelected) Icons.Filled.Speed else Icons.Outlined.Speed
+                                        "Tasks" -> if (isSelected) Icons.Filled.Assignment else Icons.Outlined.Assignment
+                                        "Chat" -> if (isSelected) Icons.Filled.Chat else Icons.Outlined.Chat
+                                        "Notify" -> if (isSelected) Icons.Filled.Notifications else Icons.Outlined.Notifications
+                                        "Profile" -> if (isSelected) Icons.Filled.Person else Icons.Outlined.Person
+                                        "Logout" -> Icons.Outlined.ExitToApp
+                                        else -> Icons.Outlined.Person
+                                    },
+                                    contentDescription = item,
+                                    tint = if (isSelected)
+                                        MaterialTheme.colorScheme.primary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
                         }
 
-                        // NEW: Badge for Chat (unread messages from all chats)
+                        // Badge for Chat (unread messages)
                         if (item == "Chat" && chatUnreadCount > 0) {
                             Badge(
-                                containerColor = Color.Red,
-                                contentColor = Color.White,
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
-                                    .offset(x = 8.dp, y = (-8).dp)
+                                    .offset(x = 4.dp, y = (-4).dp)
                             ) {
                                 Text(
                                     if (chatUnreadCount > 99) "99+" else chatUnreadCount.toString(),
@@ -138,14 +159,14 @@ fun BottomNavigationBar(
                             }
                         }
 
-                        // Badge for Notify (unread notifications) - UNCHANGED
+                        // Badge for Notify (unread notifications)
                         if (item == "Notify" && notificationUnreadCount > 0) {
                             Badge(
-                                containerColor = Color.Red,
-                                contentColor = Color.White,
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
-                                    .offset(x = 8.dp, y = (-8).dp)
+                                    .offset(x = 4.dp, y = (-4).dp)
                             ) {
                                 Text(
                                     if (notificationUnreadCount > 99) "99+" else notificationUnreadCount.toString(),

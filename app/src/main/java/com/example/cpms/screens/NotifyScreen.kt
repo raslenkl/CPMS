@@ -1,9 +1,8 @@
-// screens/NotifyScreen.kt
+/// screens/NotifyScreen.kt
 package com.example.cpms.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,16 +15,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.cpms.R
-import com.example.cpms.ui.theme.*
 import com.example.cpms.utils.ImageUtils
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -34,10 +29,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.*
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
-import androidx.core.app.NotificationCompat
 
 data class Notification(
     val id: String = "",
@@ -61,7 +52,6 @@ fun NotifyScreen(navController: NavController) {
     val db = FirebaseFirestore.getInstance()
     val currentUid = FirebaseAuth.getInstance().currentUser?.uid
 
-    // Load notifications
     fun loadNotifications() {
         if (currentUid == null) {
             loading = false
@@ -92,7 +82,6 @@ fun NotifyScreen(navController: NavController) {
                             requestId = data["requestId"] as? String,
                             requestData = data["requestData"] as? Map<String, Any>,
                             processedStatus = data["processedStatus"] as? String
-
                         )
                     } catch (ex: Exception) {
                         null
@@ -108,12 +97,19 @@ fun NotifyScreen(navController: NavController) {
     }
 
     Scaffold(
-        containerColor = DashboardBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Notifications", fontWeight = FontWeight.Bold, color = Color.White) },
+                title = {
+                    Text(
+                        "Notifications",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color(0xFF4A148C)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -123,14 +119,15 @@ fun NotifyScreen(navController: NavController) {
                 loading -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
-                        color = Color(0xFF4A148C)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
                 error != null -> {
                     Text(
                         "Error: $error",
                         modifier = Modifier.align(Alignment.Center),
-                        color = Color.White
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error
                     )
                 }
                 notifications.isEmpty() -> {
@@ -141,15 +138,16 @@ fun NotifyScreen(navController: NavController) {
                         Icon(
                             Icons.Default.Notifications,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.3f),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                             modifier = Modifier.size(80.dp)
                         )
                         Spacer(Modifier.height(16.dp))
-                        Text("No notifications", fontSize = 18.sp, color = Color.White.copy(alpha = 0.7f))
-
-
+                        Text(
+                            "No notifications",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-
                 }
                 else -> {
                     LazyColumn(
@@ -169,7 +167,6 @@ fun NotifyScreen(navController: NavController) {
                                                 .document(notification.id)
                                                 .delete()
                                                 .await()
-
                                         } catch (e: Exception) {
                                             println("Delete error: ${e.message}")
                                         }
@@ -246,25 +243,33 @@ fun JoinRequestCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C))
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Box(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.2f)),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         if (!profilePhotoBase64.isNullOrBlank()) {
-                            val bitmap = remember(profilePhotoBase64) { ImageUtils.base64ToBitmap(profilePhotoBase64) }
+                            val bitmap = remember(profilePhotoBase64) {
+                                ImageUtils.base64ToBitmap(profilePhotoBase64)
+                            }
                             if (bitmap != null) {
                                 Image(
                                     bitmap = bitmap.asImageBitmap(),
@@ -278,7 +283,7 @@ fun JoinRequestCard(
                                 Icon(
                                     Icons.Default.Person,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
@@ -286,20 +291,37 @@ fun JoinRequestCard(
                             Icon(
                                 Icons.Default.Person,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(28.dp)
                             )
                         }
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("New Join Request", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
-                        Text("$firstName $lastName", color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp)
-                        Text(email, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+                        Text(
+                            "New Join Request",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            "$firstName $lastName",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            email,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.7f))
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = "Delete",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
@@ -312,23 +334,36 @@ fun JoinRequestCard(
             ) {
                 OutlinedButton(
                     onClick = { onReject(requestId) },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFEF5350)),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(width = 1.dp)
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    ),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(Modifier.width(4.dp))
-                    Text("Reject")
+                    Text("Reject", style = MaterialTheme.typography.labelLarge)
                 }
 
                 Spacer(Modifier.width(12.dp))
 
                 Button(
                     onClick = { onApprove(requestId, requestData) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(Modifier.width(4.dp))
-                    Text("Approve")
+                    Text("Approve", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -338,40 +373,58 @@ fun JoinRequestCard(
 @Composable
 fun ProcessedCard(notification: Notification, onDelete: () -> Unit) {
     val isApproved = notification.processedStatus == "approved"
-    val color = if (isApproved) Color(0xFF4CAF50) else Color(0xFFEF5350)
+    val color = if (isApproved)
+        MaterialTheme.colorScheme.primary
+    else
+        MaterialTheme.colorScheme.error
     val icon = if (isApproved) Icons.Default.CheckCircle else Icons.Default.Cancel
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C))
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Icon(icon, tint = color, modifier = Modifier.size(40.dp), contentDescription = null)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    icon,
+                    tint = color,
+                    modifier = Modifier.size(40.dp),
+                    contentDescription = null
+                )
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
                         if (isApproved) "Request Approved" else "Request Rejected",
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = color,
-                        fontSize = 16.sp
+                        color = color
                     )
                     Text(
                         notification.body,
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                     )
                 }
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.7f))
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = "Delete",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -400,41 +453,63 @@ fun RegularCard(notification: Notification, onDelete: () -> Unit) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C))
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
-            Row(verticalAlignment = Alignment.Top, modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.weight(1f)
+            ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Color(0xFF9C27B0),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(40.dp)
                 )
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(notification.title, fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
+                    Text(
+                        notification.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     Spacer(Modifier.height(4.dp))
-                    Text(notification.body, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+                    Text(
+                        notification.body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                    )
                     if (timeStr.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))
-                        Text(timeStr, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
+                        Text(
+                            timeStr,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.7f))
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = "Delete",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
 }
-
 suspend fun approveJoinRequest(requestId: String, requestData: Map<String, Any>) {
     val db = FirebaseFirestore.getInstance()
 

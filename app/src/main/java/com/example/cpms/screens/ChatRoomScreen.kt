@@ -29,9 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.cpms.ui.theme.*
 import com.example.cpms.utils.ImageUtils
 import com.example.cpms.viewmodel.ChatViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -101,29 +99,34 @@ fun ChatRoomScreen(
                     Column {
                         Text(
                             chatViewModel.currentChatName.value,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                         if (chatViewModel.typingUsers.isNotEmpty()) {
                             Text(
                                 "${chatViewModel.typingUsers.first().userName} is typing...",
-                                fontSize = 12.sp,
-                                color = Color.White.copy(alpha = 0.7f)
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
                             )
                         }
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF4A148C)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             )
         },
-        containerColor = DashboardBackground
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -134,7 +137,7 @@ fun ChatRoomScreen(
             if (chatViewModel.errorMessage.value != null) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color.Red.copy(alpha = 0.1f)
+                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -143,18 +146,22 @@ fun ChatRoomScreen(
                         Icon(
                             Icons.Default.Error,
                             contentDescription = null,
-                            tint = Color.Red,
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             chatViewModel.errorMessage.value ?: "",
-                            color = Color.Red,
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(onClick = { chatViewModel.errorMessage.value = null }) {
-                            Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.Red)
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "Close",
+                                tint = MaterialTheme.colorScheme.error
+                            )
                         }
                     }
                 }
@@ -198,7 +205,7 @@ fun ChatRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardBackground2)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Row(
                         modifier = Modifier
@@ -220,9 +227,18 @@ fun ChatRoomScreen(
                             )
                         }
                         Spacer(Modifier.width(12.dp))
-                        Text("Photo attached", color = Color.White, modifier = Modifier.weight(1f))
+                        Text(
+                            "Photo attached",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
                         IconButton(onClick = { selectedImage = null }) {
-                            Icon(Icons.Default.Close, contentDescription = "Remove", tint = Color.Red)
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "Remove",
+                                tint = MaterialTheme.colorScheme.error
+                            )
                         }
                     }
                 }
@@ -239,7 +255,6 @@ fun ChatRoomScreen(
                     typingJob = scope.launch {
                         chatViewModel.sendTypingIndicator(chatId)
                         delay(2000)
-                        // Auto-clear after 2 seconds of no typing
                     }
                 },
                 onSend = {
@@ -274,7 +289,7 @@ fun ChatInputBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CardBackground2)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -282,26 +297,35 @@ fun ChatInputBar(
             onClick = onAttachImage,
             enabled = !isSending
         ) {
-            Icon(Icons.Default.Image, contentDescription = "Attach Image", tint = Color.White)
+            Icon(
+                Icons.Default.Image,
+                contentDescription = "Attach Image",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
         }
 
         OutlinedTextField(
             value = message,
             onValueChange = onMessageChange,
-            placeholder = { Text("Type a message...", color = Color.White.copy(alpha = 0.5f)) },
+            placeholder = {
+                Text(
+                    "Type a message...",
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                )
+            },
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(24.dp),
             enabled = !isSending,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFF2C2C2C),
-                unfocusedContainerColor = Color(0xFF2C2C2C),
-                disabledContainerColor = Color(0xFF2C2C2C),
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
                 disabledBorderColor = Color.Transparent,
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
-                disabledTextColor = Color.White.copy(alpha = 0.6f)
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                disabledTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
         )
 
@@ -309,17 +333,18 @@ fun ChatInputBar(
 
         IconButton(
             onClick = onSend,
-            enabled = !isSending && (message.isNotBlank() || message.isNotEmpty()),
+            enabled = !isSending && message.isNotBlank(),
             modifier = Modifier
                 .size(48.dp)
                 .background(
-                    if (isSending) Color.Gray else ProgressBarColor2,
+                    if (isSending) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.tertiary,
                     CircleShape
                 )
         ) {
             if (isSending) {
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(24.dp),
                     strokeWidth = 2.dp
                 )
@@ -327,13 +352,12 @@ fun ChatInputBar(
                 Icon(
                     Icons.AutoMirrored.Filled.Send,
                     contentDescription = "Send",
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }
     }
 }
-
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -344,8 +368,8 @@ fun ChatBubble(
     onDelete: (String) -> Unit,
     onReact: (String, String) -> Unit
 ) {
-    val bubbleColor = if (isSent) ProgressBarColor2 else CardBackground2
-    val textColor = Color.White
+    val bubbleColor = if (isSent) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     var showMenu by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
@@ -425,7 +449,7 @@ fun ChatBubble(
             }
         }
     } else {
-        // Received messages (left aligned, with avatar - INITIALS ONLY)
+        // Received messages (left aligned, with avatar)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Start
@@ -440,8 +464,8 @@ fun ChatBubble(
             ) {
                 Text(
                     text = initials,
+                    style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
-                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -455,7 +479,7 @@ fun ChatBubble(
                 // Sender name
                 Text(
                     message.senderName,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = avatarColor,
                     modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
@@ -565,7 +589,11 @@ private fun MessageContent(
 
     // Text
     if (message.text.isNotBlank()) {
-        Text(message.text, color = textColor, fontSize = 15.sp)
+        Text(
+            message.text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = textColor
+        )
     }
 
     // Time and edited indicator
@@ -577,7 +605,7 @@ private fun MessageContent(
         if (message.edited) {
             Text(
                 "edited",
-                fontSize = 10.sp,
+                style = MaterialTheme.typography.labelSmall,
                 color = textColor.copy(alpha = 0.5f),
                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
             )
@@ -585,8 +613,8 @@ private fun MessageContent(
         }
         Text(
             timeStr,
-            color = textColor.copy(alpha = 0.7f),
-            fontSize = 11.sp
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor.copy(alpha = 0.7f)
         )
     }
 }
@@ -618,7 +646,13 @@ private fun MessageContextMenu(
             DropdownMenuItem(
                 text = { Text("Delete") },
                 onClick = onDelete,
-                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red) }
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
             )
         }
     }
@@ -636,20 +670,20 @@ private fun MessageReactions(
         reactions.forEach { (emoji, users) ->
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = Color(0xFF2C2C2C),
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier.clickable { onReactionClick(emoji) }
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(emoji, fontSize = 14.sp)
+                    Text(emoji, style = MaterialTheme.typography.bodyMedium)
                     if (users.size > 1) {
                         Spacer(Modifier.width(4.dp))
                         Text(
                             users.size.toString(),
-                            fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.7f)
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -678,8 +712,8 @@ private fun EditMessageDialog(
                 onValueChange = { editText = it },
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
@@ -695,7 +729,7 @@ private fun EditMessageDialog(
                 Text("Cancel")
             }
         },
-        containerColor = CardBackground2
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -713,7 +747,7 @@ private fun DeleteConfirmDialog(
         text = { Text("Are you sure you want to delete this message?") },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete", color = Color.Red)
+                Text("Delete", color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
@@ -721,7 +755,7 @@ private fun DeleteConfirmDialog(
                 Text("Cancel")
             }
         },
-        containerColor = CardBackground2
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -744,7 +778,7 @@ private fun ReactionPickerDialog(
                 listOf("👍", "❤️", "😂", "😮", "😢", "🎉").forEach { emoji ->
                     Text(
                         emoji,
-                        fontSize = 32.sp,
+                        style = MaterialTheme.typography.headlineLarge,
                         modifier = Modifier.clickable { onReactionSelected(emoji) }
                     )
                 }
@@ -756,6 +790,6 @@ private fun ReactionPickerDialog(
                 Text("Cancel")
             }
         },
-        containerColor = CardBackground2
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }

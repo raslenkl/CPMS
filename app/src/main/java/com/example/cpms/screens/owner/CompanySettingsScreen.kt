@@ -4,7 +4,6 @@ package com.example.cpms.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,14 +16,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.cpms.ui.theme.*
 import com.example.cpms.utils.ImageUtils
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -70,16 +67,13 @@ fun CompanySettingsScreen(navController: NavController) {
         }
 
         try {
-            // Get user's company
             val userDoc = db.collection("users").document(currentUid).get().await()
             companyId = userDoc.getString("companyId") ?: return@LaunchedEffect
 
-            // Get company details
             val companyDoc = db.collection("companies").document(companyId).get().await()
             companyName = companyDoc.getString("name") ?: ""
             editedCompanyName = companyName
 
-            // Get all staff members
             val membersSnapshot = db.collection("companies")
                 .document(companyId)
                 .collection("members")
@@ -112,17 +106,27 @@ fun CompanySettingsScreen(navController: NavController) {
     }
 
     Scaffold(
-        containerColor = DashboardBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Company Settings", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        "Company Settings",
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF4A148C)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -134,7 +138,7 @@ fun CompanySettingsScreen(navController: NavController) {
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Color(0xFF4A148C))
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else {
             LazyColumn(
@@ -147,10 +151,13 @@ fun CompanySettingsScreen(navController: NavController) {
                 // Company Name Card
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
-                        shape = RoundedCornerShape(16.dp)
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        shape = RoundedCornerShape(20.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                     ) {
-                        Column(modifier = Modifier.padding(20.dp)) {
+                        Column(modifier = Modifier.padding(24.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -160,16 +167,21 @@ fun CompanySettingsScreen(navController: NavController) {
                                     "Company Name",
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.titleLarge
                                 )
                                 if (!isEditingName) {
                                     IconButton(onClick = { isEditingName = true }) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.White)
+                                        Icon(
+                                            Icons.Default.Edit,
+                                            contentDescription = "Edit",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
                                     }
                                 }
                             }
 
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(16.dp))
 
                             if (isEditingName) {
                                 OutlinedTextField(
@@ -177,15 +189,14 @@ fun CompanySettingsScreen(navController: NavController) {
                                     onValueChange = { editedCompanyName = it },
                                     label = { Text("Company Name") },
                                     modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White,
-                                        focusedLabelColor = Color(0xFF9C27B0),
-                                        unfocusedLabelColor = Color.White.copy(alpha = 0.6f)
+                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                        focusedLabelColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
 
-                                Spacer(Modifier.height(12.dp))
+                                Spacer(Modifier.height(16.dp))
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -198,9 +209,10 @@ fun CompanySettingsScreen(navController: NavController) {
                                             errorMessage = ""
                                             successMessage = ""
                                         },
-                                        modifier = Modifier.weight(1f)
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(12.dp)
                                     ) {
-                                        Text("Cancel", color = Color.White)
+                                        Text("Cancel")
                                     }
 
                                     Button(
@@ -236,13 +248,14 @@ fun CompanySettingsScreen(navController: NavController) {
                                         },
                                         modifier = Modifier.weight(1f),
                                         enabled = !saving,
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF4A148C)
+                                            containerColor = MaterialTheme.colorScheme.primary
                                         )
                                     ) {
                                         if (saving) {
                                             CircularProgressIndicator(
-                                                color = Color.White,
+                                                color = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         } else {
@@ -255,52 +268,70 @@ fun CompanySettingsScreen(navController: NavController) {
                                     companyName,
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.headlineSmall
                                 )
                             }
 
                             if (errorMessage.isNotEmpty()) {
-                                Spacer(Modifier.height(8.dp))
-                                Text(errorMessage, color = Color.Red, fontSize = 14.sp)
+                                Spacer(Modifier.height(12.dp))
+                                Text(
+                                    errorMessage,
+                                    color = MaterialTheme.colorScheme.error,
+                                    fontSize = 14.sp
+                                )
                             }
 
                             if (successMessage.isNotEmpty()) {
-                                Spacer(Modifier.height(8.dp))
-                                Text(successMessage, color = Color(0xFF4CAF50), fontSize = 14.sp)
+                                Spacer(Modifier.height(12.dp))
+                                Text(
+                                    successMessage,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
                             }
                         }
                     }
                 }
 
-                // Staff Members Section
+                // Staff Members Section Header
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
-                        shape = RoundedCornerShape(16.dp)
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        shape = RoundedCornerShape(20.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                     ) {
-                        Column(modifier = Modifier.padding(20.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "Staff Members",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            Surface(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = CircleShape
                             ) {
                                 Text(
-                                    "Staff Members",
-                                    fontSize = 20.sp,
+                                    staffMembers.size.toString(),
+                                    modifier = Modifier.padding(
+                                        horizontal = 16.dp,
+                                        vertical = 8.dp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    fontSize = 16.sp
                                 )
-                                Surface(
-                                    color = Color(0xFF9C27B0),
-                                    shape = CircleShape
-                                ) {
-                                    Text(
-                                        staffMembers.size.toString(),
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
                             }
                         }
                     }
@@ -310,26 +341,31 @@ fun CompanySettingsScreen(navController: NavController) {
                 if (staffMembers.isEmpty()) {
                     item {
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
-                            shape = RoundedCornerShape(16.dp)
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                            shape = RoundedCornerShape(20.dp)
                         ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(40.dp),
+                                    .padding(48.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Icon(
                                     Icons.Default.People,
                                     contentDescription = null,
-                                    tint = Color.White.copy(alpha = 0.3f),
-                                    modifier = Modifier.size(64.dp)
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                        alpha = 0.4f
+                                    ),
+                                    modifier = Modifier.size(72.dp)
                                 )
                                 Spacer(Modifier.height(16.dp))
                                 Text(
                                     "No staff members yet",
                                     fontSize = 16.sp,
-                                    color = Color.White.copy(alpha = 0.6f)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyLarge
                                 )
                             }
                         }
@@ -346,7 +382,6 @@ fun CompanySettingsScreen(navController: NavController) {
                     }
                 }
 
-                // Bottom spacing
                 item {
                     Spacer(Modifier.height(80.dp))
                 }
@@ -354,15 +389,21 @@ fun CompanySettingsScreen(navController: NavController) {
         }
     }
 
-    // Remove Member Confirmation Dialog
+    // Remove Member Dialog
     if (showRemoveMemberDialog && memberToRemove != null) {
         AlertDialog(
             onDismissRequest = { showRemoveMemberDialog = false },
-            title = { Text("Remove Staff Member", color = Color.Red) },
+            title = {
+                Text(
+                    "Remove Staff Member",
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
                 Text(
-                    "Are you sure you want to remove ${memberToRemove!!.firstName} ${memberToRemove!!.lastName} from the company? This will delete their account.",
-                    color = Color.White
+                    "Are you sure you want to remove ${memberToRemove!!.firstName} ${memberToRemove!!.lastName}? This will delete their account.",
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             },
             confirmButton = {
@@ -370,7 +411,6 @@ fun CompanySettingsScreen(navController: NavController) {
                     onClick = {
                         scope.launch {
                             try {
-                                // Remove from company members
                                 db.collection("companies")
                                     .document(companyId)
                                     .collection("members")
@@ -378,33 +418,37 @@ fun CompanySettingsScreen(navController: NavController) {
                                     .delete()
                                     .await()
 
-                                // Delete user account data
                                 db.collection("users")
                                     .document(memberToRemove!!.uid)
                                     .delete()
                                     .await()
 
-                                // Update local list
-                                staffMembers = staffMembers.filter { it.uid != memberToRemove!!.uid }
+                                staffMembers = staffMembers.filter {
+                                    it.uid != memberToRemove!!.uid
+                                }
 
                                 showRemoveMemberDialog = false
                                 memberToRemove = null
                             } catch (e: Exception) {
-                                errorMessage = "Failed to remove member: ${e.message}"
+                                errorMessage = "Failed to remove: ${e.message}"
                                 showRemoveMemberDialog = false
                             }
                         }
-                    }
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
                 ) {
-                    Text("Remove", color = Color.Red)
+                    Text("Remove", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRemoveMemberDialog = false }) {
-                    Text("Cancel", color = Color.White)
+                    Text("Cancel")
                 }
             },
-            containerColor = DarkSurface
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(20.dp)
         )
     }
 }
@@ -415,22 +459,29 @@ fun StaffMemberCard(
     onRemove: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Profile Photo
             Box(
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(64.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF9C27B0).copy(alpha = 0.2f))
-                    .border(2.dp, Color(0xFF9C27B0), CircleShape),
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .border(
+                        3.dp,
+                        MaterialTheme.colorScheme.primary,
+                        CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 if (member.profilePhoto != null) {
@@ -448,16 +499,16 @@ fun StaffMemberCard(
                         Icon(
                             Icons.Default.Person,
                             contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                 } else {
                     Icon(
                         Icons.Default.Person,
                         contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(32.dp)
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(36.dp)
                     )
                 }
             }
@@ -468,21 +519,25 @@ fun StaffMemberCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "${member.firstName} ${member.lastName}",
-                    fontSize = 16.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     member.email,
                     fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
                 )
                 if (member.contact.isNotEmpty()) {
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         "📞 ${member.contact}",
-                        fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.6f)
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
@@ -492,7 +547,7 @@ fun StaffMemberCard(
                 Icon(
                     Icons.Default.RemoveCircle,
                     contentDescription = "Remove",
-                    tint = Color.Red
+                    tint = MaterialTheme.colorScheme.error
                 )
             }
         }

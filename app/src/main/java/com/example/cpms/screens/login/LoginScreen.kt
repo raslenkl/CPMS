@@ -1,7 +1,6 @@
 package com.example.cpms.screens.login
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.keyframes
@@ -24,7 +23,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
@@ -41,12 +40,13 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.airbnb.lottie.compose.*
 import com.example.cpms.R
 import com.example.cpms.ui.theme.Tapestry
 import com.example.cpms.ui.theme.Titanone
-import com.airbnb.lottie.compose.*
-import com.example.cpms.ui.theme.CPMSTheme
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.delay
 
@@ -64,19 +64,13 @@ fun LoginScreen(
     var resetEmail by remember { mutableStateOf("") }
     var showResetSuccess by remember { mutableStateOf(false) }
     var resetError by remember { mutableStateOf("") }
-
-    // NEW: Loading and error states
     var isLoading by remember { mutableStateOf(false) }
     var showError by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
 
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.login_animation))
-
     var isReversed by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0f) }
-    val CardGradient = Brush.verticalGradient(
-        colors = listOf(Color(0xFF4A148C), Color(0xFF4A148C))
-    )
 
     LaunchedEffect(composition) {
         while (true) {
@@ -95,44 +89,64 @@ fun LoginScreen(
         }
     }
 
-    val white = Color.White
-    val black = Color.Black
+    // Theme colors
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
+    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+    val errorColor = MaterialTheme.colorScheme.error
 
-    var isUsernameFocused by remember { mutableStateOf(false) }
-    var isPasswordFocused by remember { mutableStateOf(false) }
+    var subtitleVisible by remember { mutableStateOf(false) }
 
-    val usernameBorderColor by animateColorAsState(
-        if (isUsernameFocused) Color(0xFF7F39FB) else Color.LightGray, label = ""
+    LaunchedEffect(Unit) {
+        delay(500)
+        subtitleVisible = true
+    }
+
+    // Shake animation for errors
+    val shakeOffset by animateDpAsState(
+        if (showError) 8.dp else 0.dp,
+        animationSpec = keyframes {
+            durationMillis = 400
+            0.dp at 0
+            (-8).dp at 50
+            8.dp at 100
+            (-8).dp at 150
+            8.dp at 200
+            (-4).dp at 250
+            4.dp at 300
+            0.dp at 400
+        }, label = ""
     )
-    val passwordBorderColor by animateColorAsState(
-        if (isPasswordFocused) Color(0xFF7F39FB) else Color.LightGray, label = ""
-    )
+
+    LaunchedEffect(showError) {
+        if (showError) {
+            delay(3000)
+            showError = false
+        }
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(brush = Brush.verticalGradient(
-                colors = listOf(Color(0xFF4A148C), Color(0xFF4A148C))
-            ))
+            .background(
+                // ✨ SEAMLESS GRADIENT - covers entire screen
+                Brush.verticalGradient(
+                    colors = listOf(primaryColor, secondaryColor)
+                )
+            )
     ) {
-        // WHITE BACKGROUND (top half)
+        // White background (top section) - now with z-index
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(315.dp)
-                .background(white)
+                .background(surfaceColor)
                 .align(Alignment.TopCenter)
                 .zIndex(1f)
         )
 
-        // CPMS + Subtitle
-        var subtitleVisible by remember { mutableStateOf(false) }
-
-        LaunchedEffect(Unit) {
-            delay(500)
-            subtitleVisible = true
-        }
-
+        // CPMS Title + Subtitle - highest z-index
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -145,7 +159,7 @@ fun LoginScreen(
                 fontFamily = Tapestry,
                 fontSize = 52.sp,
                 fontStyle = FontStyle.Italic,
-                color = Color.Black
+                color = primaryColor
             )
 
             AnimatedVisibility(
@@ -156,7 +170,7 @@ fun LoginScreen(
                     text = "Construction Project Management System",
                     fontSize = 10.sp,
                     fontFamily = Tapestry,
-                    color = Color.Black.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium,
                     fontStyle = FontStyle.Italic,
                     textAlign = TextAlign.Center
@@ -164,11 +178,11 @@ fun LoginScreen(
             }
         }
 
-        // Lottie animation & wave
+        // Lottie animation & SEAMLESS wave - COMPLETELY REDESIGNED
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(330.dp)
+                .height(350.dp)
                 .align(Alignment.TopCenter)
                 .zIndex(2f)
                 .padding(top = 50.dp)
@@ -181,78 +195,76 @@ fun LoginScreen(
                     .align(Alignment.Center)
             )
 
+            // ✨ NEW APPROACH: Wave that PERFECTLY blends
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
+                    .height(160.dp)
                     .align(Alignment.BottomCenter)
                     .zIndex(3f)
-                    .padding(top = 30.dp)
             ) {
                 val width = size.width
                 val height = size.height
 
                 val path = Path().apply {
-                    moveTo(width, height * 0.1f)
-                    quadraticBezierTo(
-                        width * 0.75f, height * 1.1f,
-                        width * 0.4f, height * 0.8f
+                    // Start from TOP edge (no gap!)
+                    moveTo(0f, 0f)
+                    lineTo(width, 0f)
+
+                    // Right edge down
+                    lineTo(width, height * 0.1f)
+
+                    // Create smooth wave across
+                    cubicTo(
+                        width * 0.85f, height * 0.5f,
+                        width * 0.6f, height * 0.9f,
+                        width * 0.4f, height * 0.75f
                     )
-                    quadraticBezierTo(
-                        width * 0.15f, height * 0.3f,
+                    cubicTo(
+                        width * 0.2f, height * 0.6f,
+                        width * 0.2f, height * 0.3f,
                         0f, height * 0.5f
                     )
+
+                    // Fill to bottom and complete
                     lineTo(0f, height)
                     lineTo(width, height)
+                    lineTo(width, height * 0f)
+
                     close()
                 }
 
+                // Use the EXACT gradient from background
                 drawPath(
                     path = path,
-                    brush = CardGradient,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            primaryColor,
+                            secondaryColor
+                        ),
+                        startY = 0f,
+                        endY = size.height * 3f // Extend gradient further
+                    ),
                     style = Fill
                 )
             }
         }
 
-        // Shake animation
-        val shakeOffset by animateDpAsState(
-            if (showError) 8.dp else 0.dp,
-            animationSpec = keyframes {
-                durationMillis = 400
-                0.dp at 0
-                (-8).dp at 50
-                8.dp at 100
-                (-8).dp at 150
-                8.dp at 200
-                (-4).dp at 250
-                4.dp at 300
-                0.dp at 400
-            }, label = ""
-        )
-
-        LaunchedEffect(showError) {
-            if (showError) {
-                delay(3000)
-                showError = false
-            }
-        }
-
-        // LOGIN FORM
+        // LOGIN FORM - positioned perfectly below wave
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 32.dp)
-                .padding(top = 380.dp)
-                .zIndex(4f)
-                .offset(x = shakeOffset),
+                .padding(top = 400.dp) // Increased from 380dp
+                .offset(x = shakeOffset)
+                .zIndex(4f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "LOGIN",
                 fontFamily = Titanone,
                 fontSize = 50.sp,
-                color = white
+                color = onPrimaryColor
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -260,18 +272,30 @@ fun LoginScreen(
             val usernameScale = remember { mutableStateOf(1f) }
             val passwordScale = remember { mutableStateOf(1f) }
 
+            // Username field
             OutlinedTextField(
                 value = username,
                 onValueChange = { username = it },
                 placeholder = { Text("Enter Username / Email") },
-                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = null,
+                        tint = primaryColor
+                    )
+                },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onNext = { passwordFocusRequester.requestFocus() }),
+                keyboardActions = KeyboardActions(
+                    onNext = { passwordFocusRequester.requestFocus() }
+                ),
                 enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .graphicsLayer(scaleX = usernameScale.value, scaleY = usernameScale.value)
+                    .graphicsLayer(
+                        scaleX = usernameScale.value,
+                        scaleY = usernameScale.value
+                    )
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onPress = {
@@ -283,24 +307,43 @@ fun LoginScreen(
                     },
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color.White,
-                    focusedContainerColor = Color.White
+                    unfocusedContainerColor = surfaceColor,
+                    focusedContainerColor = surfaceColor,
+                    focusedBorderColor = primaryColor,
+                    focusedLeadingIconColor = primaryColor
                 )
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Password field
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
                 placeholder = { Text("Enter Password") },
-                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                visualTransformation = if (showPassword)
+                    VisualTransformation.None
+                else
+                    PasswordVisualTransformation(),
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = primaryColor
+                    )
+                },
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
-                            imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = if (showPassword) "Hide password" else "Show password"
+                            imageVector = if (showPassword)
+                                Icons.Default.VisibilityOff
+                            else
+                                Icons.Default.Visibility,
+                            contentDescription = if (showPassword)
+                                "Hide password"
+                            else
+                                "Show password",
+                            tint = primaryColor
                         )
                     }
                 },
@@ -318,7 +361,10 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .graphicsLayer(scaleX = passwordScale.value, scaleY = passwordScale.value)
+                    .graphicsLayer(
+                        scaleX = passwordScale.value,
+                        scaleY = passwordScale.value
+                    )
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onPress = {
@@ -330,16 +376,19 @@ fun LoginScreen(
                     },
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color.White,
-                    focusedContainerColor = Color.White
+                    unfocusedContainerColor = surfaceColor,
+                    focusedContainerColor = surfaceColor,
+                    focusedBorderColor = primaryColor,
+                    focusedLeadingIconColor = primaryColor
                 )
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Forgot password link
             Text(
                 text = "Forgot password?",
-                color = white,
+                color = onPrimaryColor,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(enabled = !isLoading) {
                     showForgotDialog = true
@@ -348,6 +397,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Login button
             Button(
                 onClick = {
                     if (username.text.isBlank() || password.text.isBlank()) {
@@ -359,40 +409,62 @@ fun LoginScreen(
                     }
                 },
                 enabled = !isLoading,
-                colors = ButtonDefaults.buttonColors(containerColor = black),
-                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(56.dp)
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(
-                        color = white,
+                        color = primaryColor,
                         modifier = Modifier.size(24.dp)
                     )
                 } else {
-                    Text("Login", color = white)
+                    Text(
+                        "Login",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Icon(Icons.Default.ArrowForward, contentDescription = null, tint = white)
+                    Icon(Icons.Default.ArrowForward, contentDescription = null)
                 }
             }
 
+            // Error message
             if (showError && errorMessage.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = errorMessage,
-                    color = Color.Red,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = errorColor.copy(alpha = 0.1f)
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = errorMessage,
+                        color = errorColor,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
             }
         }
 
-        // Rest of dialogs remain the same...
+        // Forgot Password Dialog
         if (showForgotDialog) {
             AlertDialog(
                 onDismissRequest = { showForgotDialog = false },
-                title = { Text("Reset Password") },
+                title = {
+                    Text(
+                        "Reset Password",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                },
                 text = {
                     Column {
                         OutlinedTextField(
@@ -400,62 +472,108 @@ fun LoginScreen(
                             onValueChange = { resetEmail = it },
                             label = { Text("Enter your email") },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = primaryColor,
+                                focusedLabelColor = primaryColor
+                            )
                         )
                         if (resetError.isNotEmpty()) {
-                            Text(resetError, color = Color.Red, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                resetError,
+                                color = errorColor,
+                                fontSize = 14.sp
+                            )
                         }
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
-                        if (resetEmail.isBlank()) {
-                            resetError = "Email cannot be empty"
-                            return@TextButton
-                        }
-                        FirebaseAuth.getInstance().sendPasswordResetEmail(resetEmail)
-                            .addOnCompleteListener { task ->
-                                if (task.isSuccessful) {
-                                    showForgotDialog = false
-                                    showResetSuccess = true
-                                } else {
-                                    resetError = task.exception?.message ?: "Error sending email"
-                                }
+                    TextButton(
+                        onClick = {
+                            if (resetEmail.isBlank()) {
+                                resetError = "Email cannot be empty"
+                                return@TextButton
                             }
-                    }) {
-                        Text("Send Reset Link")
+                            FirebaseAuth.getInstance().sendPasswordResetEmail(resetEmail)
+                                .addOnCompleteListener { task ->
+                                    if (task.isSuccessful) {
+                                        showForgotDialog = false
+                                        showResetSuccess = true
+                                        resetError = ""
+                                    } else {
+                                        resetError = task.exception?.message ?: "Error sending email"
+                                    }
+                                }
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = primaryColor
+                        )
+                    ) {
+                        Text("Send Reset Link", fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showForgotDialog = false }) {
+                    TextButton(
+                        onClick = { showForgotDialog = false },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
                         Text("Cancel")
                     }
-                }
+                },
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(20.dp)
             )
         }
 
+        // Success Dialog
         if (showResetSuccess) {
             AlertDialog(
                 onDismissRequest = { showResetSuccess = false },
-                title = { Text("Check Your Email") },
-                text = { Text("Password reset link sent to $resetEmail") },
+                title = {
+                    Text(
+                        "Check Your Email",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                },
+                text = {
+                    Text(
+                        "Password reset link sent to $resetEmail",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
                 confirmButton = {
-                    TextButton(onClick = { showResetSuccess = false }) {
-                        Text("OK")
+                    TextButton(
+                        onClick = { showResetSuccess = false },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = primaryColor
+                        )
+                    ) {
+                        Text("OK", fontWeight = FontWeight.Bold)
                     }
-                }
+                },
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(20.dp)
             )
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 640)
+@Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
-    CPMSTheme {
+    MaterialTheme {
         LoginScreen(
-            onLoginClick = { _, _ -> },
-            onForgotPassword = { },
+            onLoginClick = { _, _ ->
+                // no-op for preview
+            },
+            onForgotPassword = {
+                // no-op for preview
+            }
         )
     }
 }

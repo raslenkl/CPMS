@@ -18,11 +18,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.cpms.navigation.Screen
-import com.example.cpms.ui.theme.*
 import com.example.cpms.viewmodel.ChatViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -35,7 +33,6 @@ fun ChatListScreen(
     chatViewModel: ChatViewModel = viewModel()
 ) {
     val scope = rememberCoroutineScope()
-    var showCreateChatDialog by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
@@ -47,14 +44,20 @@ fun ChatListScreen(
     }
 
     Scaffold(
-        containerColor = DashboardBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Messages", fontWeight = FontWeight.Bold, color = Color.White) },
+                title = {
+                    Text(
+                        "Messages",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color(0xFF4A148C)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
-
             )
         }
     ) { padding ->
@@ -65,7 +68,7 @@ fun ChatListScreen(
         ) {
             if (loading) {
                 CircularProgressIndicator(
-                    color = ProgressBarColor2,
+                    color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.align(Alignment.Center)
                 )
             } else if (chatViewModel.chatRooms.isEmpty()) {
@@ -76,17 +79,15 @@ fun ChatListScreen(
                     Icon(
                         Icons.Default.Chat,
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.3f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         modifier = Modifier.size(80.dp)
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
                         "No chats yet",
-                        color = Color.White.copy(alpha = 0.6f),
-                        fontSize = 18.sp
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(Modifier.height(8.dp))
-
                 }
             } else {
                 LazyColumn(
@@ -134,7 +135,7 @@ fun ChatHeadItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = CardBackground2),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
@@ -149,15 +150,15 @@ fun ChatHeadItem(
                     .size(56.dp)
                     .clip(CircleShape)
                     .background(
-                        if (chat.type == "company") Color(0xFF9C27B0)
-                        else ProgressBarColor2
+                        if (chat.type == "company") MaterialTheme.colorScheme.secondary
+                        else MaterialTheme.colorScheme.tertiary
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     if (chat.type == "company") Icons.Default.Business else Icons.Default.Group,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -172,9 +173,9 @@ fun ChatHeadItem(
                 ) {
                     Text(
                         chat.name,
+                        style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -182,7 +183,7 @@ fun ChatHeadItem(
                         Text(
                             timeStr,
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -196,9 +197,9 @@ fun ChatHeadItem(
                 ) {
                     Text(
                         chat.lastMessage.ifBlank { "No messages yet" },
-                        color = Color.White.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        fontSize = 14.sp,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -212,8 +213,8 @@ fun ChatHeadItem(
                         ) {
                             Text(
                                 chat.unreadCount.toString(),
+                                style = MaterialTheme.typography.labelMedium,
                                 color = Color.White,
-                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }

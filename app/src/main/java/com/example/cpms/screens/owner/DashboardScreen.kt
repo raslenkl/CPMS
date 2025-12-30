@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -33,7 +32,6 @@ import com.example.cpms.components.AddProjectPopup
 import com.example.cpms.components.ProjectCardStyled
 import com.example.cpms.data.ProjectRepository
 import com.example.cpms.navigation.Screen
-import com.example.cpms.ui.theme.*
 import com.example.cpms.utils.ImageUtils
 import com.example.cpms.viewmodel.ProjectViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -49,7 +47,7 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
     var profilePhoto by remember { mutableStateOf<String?>(null) }
 
     NoInternetBanner()
-    // Load company name and profile photo
+
     LaunchedEffect(Unit) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return@LaunchedEffect
         val userDoc = FirebaseFirestore.getInstance().collection("users").document(uid).get().await()
@@ -66,7 +64,6 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
         userName = "$firstName $lastName".trim().ifEmpty { "User" }
         companyName = companyDoc.getString("name") ?: "Your Company"
 
-        // Load projects
         ProjectRepository.getProjectsLive { projects ->
             viewModel.updateProjects(projects)
         }
@@ -77,16 +74,21 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // GRADIENT HEADER — SAFE FROM NOTCH
+        // 🌈 GRADIENT HEADER - KEPT!
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color(0xFF664FA3), Color(0xFF4A148C))
+                    Brush.linearGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.secondary
+                        )
                     )
                 )
-                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+                .padding(top = WindowInsets.statusBars
+                    .asPaddingValues()
+                    .calculateTopPadding())
                 .padding(horizontal = 24.dp, vertical = 32.dp)
         ) {
             Row(
@@ -97,15 +99,17 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
                 Column {
                     Text(
                         "Welcome back!",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 18.sp
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                        fontSize = 18.sp,
+                        style = MaterialTheme.typography.bodyLarge
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         userName,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineMedium
                     )
                 }
 
@@ -114,13 +118,21 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
                     modifier = Modifier
                         .size(72.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.2f))
-                        .border(2.dp, Color.White, CircleShape)
+                        .background(
+                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)
+                        )
+                        .border(
+                            2.dp,
+                            MaterialTheme.colorScheme.onPrimary,
+                            CircleShape
+                        )
                         .clickable { navController.navigate(Screen.Profile.route) },
                     contentAlignment = Alignment.Center
                 ) {
                     if (profilePhoto != null) {
-                        val bitmap = remember(profilePhoto) { ImageUtils.base64ToBitmap(profilePhoto!!) }
+                        val bitmap = remember(profilePhoto) {
+                            ImageUtils.base64ToBitmap(profilePhoto!!)
+                        }
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
@@ -163,16 +175,23 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
                     Icon(
                         painter = painterResource(R.drawable.ic_no_projects),
                         contentDescription = null,
-                        tint = Color.Gray,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(100.dp)
                     )
                     Spacer(Modifier.height(24.dp))
-                    Text("No projects yet", fontSize = 20.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
+                    Text(
+                        "No projects yet",
+                        fontSize = 20.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.titleLarge
+                    )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "Tap + to create your first project",
-                        color = Color.Gray.copy(alpha = 0.8f),
-                        textAlign = TextAlign.Center
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
             } else {
@@ -185,8 +204,9 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
                             "$companyName's Projects",
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF4A148C),
-                            modifier = Modifier.padding(horizontal = 8.dp)
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            style = MaterialTheme.typography.headlineSmall
                         )
                         Spacer(Modifier.height(16.dp))
                     }
@@ -215,8 +235,8 @@ fun DashboardScreen(navController: NavController, viewModel: ProjectViewModel = 
     Box(modifier = Modifier.fillMaxSize()) {
         FloatingActionButton(
             onClick = { showAddPopup = true },
-            containerColor = AddProject,
-            contentColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .padding(24.dp)
                 .align(Alignment.BottomEnd)

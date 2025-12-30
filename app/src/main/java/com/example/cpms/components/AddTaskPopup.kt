@@ -18,10 +18,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.cpms.ui.theme.AddProject
-import com.example.cpms.ui.theme.ProgressBarColor
-import com.example.cpms.ui.theme.CardBackground2
-import com.example.cpms.ui.theme.TextWhite
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -31,7 +27,7 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskPopup(
-    projectId: String,  // ← Pass current projectId
+    projectId: String,
     onDismiss: () -> Unit
 ) {
     var title by remember { mutableStateOf("") }
@@ -40,7 +36,7 @@ fun AddTaskPopup(
     var progress by remember { mutableStateOf(0) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    var priority by remember { mutableStateOf("medium") } // NEW
+    var priority by remember { mutableStateOf("medium") }
 
     val context = LocalContext.current
     val auth = FirebaseAuth.getInstance()
@@ -61,8 +57,8 @@ fun AddTaskPopup(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = CardBackground2,
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth(0.95f)
@@ -77,9 +73,9 @@ fun AddTaskPopup(
             ) {
                 Text(
                     "Add New Task",
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AddProject
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 OutlinedTextField(
@@ -88,7 +84,11 @@ fun AddTaskPopup(
                     label = { Text("Task Title *") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 OutlinedTextField(
@@ -99,21 +99,31 @@ fun AddTaskPopup(
                         .fillMaxWidth()
                         .height(120.dp),
                     maxLines = 5,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
+
                 // PRIORITY SELECTOR
-                Text("Priority", fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    PriorityChip("High", "high", priority) { priority = "high" }
-                    PriorityChip("Medium", "medium", priority) { priority = "medium" }
-                    PriorityChip("Low", "low", priority) { priority = "low" }
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "Priority",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PriorityChip("High", "high", priority) { priority = "high" }
+                        PriorityChip("Medium", "medium", priority) { priority = "medium" }
+                        PriorityChip("Low", "low", priority) { priority = "low" }
+                    }
                 }
 
-                Spacer(Modifier.height(16.dp))
                 // Due Date Picker
                 OutlinedTextField(
                     value = dueDateStr,
@@ -122,18 +132,30 @@ fun AddTaskPopup(
                     readOnly = true,
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker() }) {
-                            Icon(Icons.Default.DateRange, contentDescription = "Select date", tint = AddProject)
+                            Icon(
+                                Icons.Default.DateRange,
+                                contentDescription = "Select date",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                         }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { showDatePicker() },
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
 
                 // Progress Slider
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    Text("Progress: $progress%", color = AddProject, fontWeight = FontWeight.Medium)
+                    Text(
+                        "Progress: $progress%",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium
+                    )
                     Slider(
                         value = progress.toFloat(),
                         onValueChange = { progress = it.toInt() },
@@ -141,14 +163,18 @@ fun AddTaskPopup(
                         steps = 99,
                         modifier = Modifier.fillMaxWidth(),
                         colors = SliderDefaults.colors(
-                            thumbColor = AddProject,
-                            activeTrackColor = ProgressBarColor
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.secondary
                         )
                     )
                 }
 
                 if (error.isNotEmpty()) {
-                    Text(error, color = Color.Red, modifier = Modifier.padding(top = 8.dp))
+                    Text(
+                        error,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -170,7 +196,6 @@ fun AddTaskPopup(
                             return@Button
                         }
 
-                        // Get companyId from user
                         db.collection("users").document(uid).get()
                             .addOnSuccessListener { userDoc ->
                                 val companyId = userDoc.getString("companyId")
@@ -180,7 +205,6 @@ fun AddTaskPopup(
                                     return@addOnSuccessListener
                                 }
 
-                                // Parse due date
                                 val dueTimestamp = if (dueDateStr.isNotBlank()) {
                                     try {
                                         val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
@@ -196,12 +220,12 @@ fun AddTaskPopup(
                                     "description" to description,
                                     "status" to "todo",
                                     "progress" to progress,
+                                    "priority" to priority,
                                     "createdAt" to Timestamp.now()
                                 ).apply {
                                     dueTimestamp?.let { put("dueDate", it) }
                                 }
 
-                                // Save to project subcollection
                                 db.collection("companies")
                                     .document(companyId)
                                     .collection("projects")
@@ -227,24 +251,31 @@ fun AddTaskPopup(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AddProject)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     if (loading) {
-                        CircularProgressIndicator(color = TextWhite, modifier = Modifier.size(24.dp))
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(24.dp)
+                        )
                     } else {
-                        Text("Add Task", color = TextWhite, fontSize = 18.sp)
+                        Text("Add Task", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel", color = AddProject)
+                    Text("Cancel", color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
     }
 }
+
 @Composable
-fun PriorityChip(
+fun RowScope.PriorityChip(
     label: String,
     value: String,
     selectedPriority: String,
@@ -261,14 +292,16 @@ fun PriorityChip(
     Surface(
         onClick = onSelect,
         shape = RoundedCornerShape(20.dp),
-        color = bgColor
+        color = bgColor,
+        modifier = Modifier.weight(1f)
     ) {
         Text(
             label,
-            modifier = Modifier.padding(vertical = 8.dp),
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
             textAlign = TextAlign.Center,
             color = Color.White,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+            fontSize = 14.sp
         )
     }
 }

@@ -1,0 +1,7 @@
+Add the option to edit project for owner for him to drag progress bar similar to staff --- high prio 
+
+Add calendar maybe, 
+
+Add dashboard stats card,
+
+Add Option for User To delete chat if the project is done --- low prio

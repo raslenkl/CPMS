@@ -28,10 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.cpms.navigation.Screen
 import com.example.cpms.ui.theme.*
 import com.example.cpms.utils.ImageUtils
+import com.example.cpms.viewmodel.ThemeViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
@@ -49,7 +51,7 @@ data class UserProfile(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(navController: NavController) {
+fun ProfileScreen(navController: NavController, themeViewModel: ThemeViewModel = viewModel()) {
     var userProfile by remember { mutableStateOf<UserProfile?>(null) }
     var loading by remember { mutableStateOf(true) }
     var isEditing by remember { mutableStateOf(false) }
@@ -130,17 +132,17 @@ fun ProfileScreen(navController: NavController) {
     }
 
     Scaffold(
-        containerColor = DashboardBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Profile", color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) },
+                title = { Text("Profile", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF4A148C)
+                    containerColor = MaterialTheme.colorScheme.primary
                 ),
                 actions = {
                     if (!isEditing) {
                         IconButton(onClick = { isEditing = true }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.White)
+                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                 }
@@ -154,7 +156,7 @@ fun ProfileScreen(navController: NavController) {
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Color(0xFF4A148C))
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else if (userProfile == null) {
             Box(
@@ -163,7 +165,7 @@ fun ProfileScreen(navController: NavController) {
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Failed to load profile", color = Color.White)
+                Text("Failed to load profile", color = MaterialTheme.colorScheme.onPrimary)
             }
         } else {
             Column(
@@ -178,7 +180,10 @@ fun ProfileScreen(navController: NavController) {
                         .fillMaxWidth()
                         .background(
                             Brush.verticalGradient(
-                                colors = listOf(Color(0xFF664FA3), Color(0xFF4A148C))
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.secondary
+                                )
                             )
                         )
                         .padding(vertical = 24.dp)
@@ -194,8 +199,8 @@ fun ProfileScreen(navController: NavController) {
                             modifier = Modifier
                                 .size(120.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.2f))
-                                .border(4.dp, Color.White, CircleShape)
+                                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f))
+                                .border(4.dp, MaterialTheme.colorScheme.onPrimary, CircleShape)
                                 .clickable(enabled = isEditing) {
                                     if (isEditing) imagePicker.launch("image/*")
                                 },
@@ -217,7 +222,7 @@ fun ProfileScreen(navController: NavController) {
                                 Icon(
                                     Icons.Default.Person,
                                     contentDescription = "Default Profile",
-                                    tint = Color.White,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(60.dp)
                                 )
                             }
@@ -232,7 +237,7 @@ fun ProfileScreen(navController: NavController) {
                                     Icon(
                                         Icons.Default.CameraAlt,
                                         contentDescription = "Change Photo",
-                                        tint = Color.White,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(40.dp)
                                     )
                                 }
@@ -244,9 +249,9 @@ fun ProfileScreen(navController: NavController) {
                         if (!isEditing) {
                             Text(
                                 "${userProfile!!.firstName} ${userProfile!!.lastName}",
-                                fontSize = 22.sp,
+                                style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 maxLines = 2,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -257,15 +262,15 @@ fun ProfileScreen(navController: NavController) {
                             Spacer(Modifier.height(8.dp))
 
                             Surface(
-                                color = Color.White.copy(alpha = 0.2f),
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text(
                                     userProfile!!.role.replaceFirstChar { it.uppercase() },
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     fontWeight = FontWeight.Medium,
-                                    fontSize = 14.sp
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
                             }
 
@@ -284,15 +289,15 @@ fun ProfileScreen(navController: NavController) {
                     if (isEditing) {
                         // Edit Mode
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             shape = RoundedCornerShape(16.dp)
                         ) {
                             Column(modifier = Modifier.padding(20.dp)) {
                                 Text(
                                     "Edit Profile",
-                                    fontSize = 20.sp,
+                                    style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
 
                                 Spacer(Modifier.height(20.dp))
@@ -303,10 +308,10 @@ fun ProfileScreen(navController: NavController) {
                                     label = { Text("First Name") },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White,
-                                        focusedLabelColor = Color(0xFF9C27B0),
-                                        unfocusedLabelColor = Color.White.copy(alpha = 0.6f)
+                                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                        focusedLabelColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
 
@@ -318,10 +323,10 @@ fun ProfileScreen(navController: NavController) {
                                     label = { Text("Last Name") },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White,
-                                        focusedLabelColor = Color(0xFF9C27B0),
-                                        unfocusedLabelColor = Color.White.copy(alpha = 0.6f)
+                                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                        focusedLabelColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
 
@@ -333,21 +338,21 @@ fun ProfileScreen(navController: NavController) {
                                     label = { Text("Contact Number") },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White,
-                                        focusedLabelColor = Color(0xFF9C27B0),
-                                        unfocusedLabelColor = Color.White.copy(alpha = 0.6f)
+                                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                        focusedLabelColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
 
                                 if (errorMessage.isNotEmpty()) {
                                     Spacer(Modifier.height(12.dp))
-                                    Text(errorMessage, color = Color.Red, fontSize = 14.sp)
+                                    Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                                 }
 
                                 if (successMessage.isNotEmpty()) {
                                     Spacer(Modifier.height(12.dp))
-                                    Text(successMessage, color = Color(0xFF4CAF50), fontSize = 14.sp)
+                                    Text(successMessage, color = Color(0xFF4CAF50), style = MaterialTheme.typography.bodyMedium)
                                 }
 
                                 Spacer(Modifier.height(20.dp))
@@ -368,7 +373,7 @@ fun ProfileScreen(navController: NavController) {
                                         },
                                         modifier = Modifier.weight(1f),
                                         colors = ButtonDefaults.outlinedButtonColors(
-                                            contentColor = Color.White
+                                            contentColor = MaterialTheme.colorScheme.onSurface
                                         )
                                     ) {
                                         Text("Cancel")
@@ -427,12 +432,12 @@ fun ProfileScreen(navController: NavController) {
                                         modifier = Modifier.weight(1f),
                                         enabled = !saving,
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF4A148C)
+                                            containerColor = MaterialTheme.colorScheme.primary
                                         )
                                     ) {
                                         if (saving) {
                                             CircularProgressIndicator(
-                                                color = Color.White,
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         } else {
@@ -468,21 +473,69 @@ fun ProfileScreen(navController: NavController) {
                             value = userProfile!!.role.replaceFirstChar { it.uppercase() }
                         )
                     }
+                    // APPEARANCE CARD
+                    if (!isEditing) {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Text(
+                                    "Appearance",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+
+                                Spacer(Modifier.height(16.dp))
+
+                                // Theme Preview Cards
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    // Light Mode Card
+                                    ThemePreviewCard(
+                                        selected = !themeViewModel.isDarkMode.value,
+                                        onClick = {
+                                            themeViewModel.setTheme(false)
+                                            themeViewModel.saveThemePreference(context)
+                                        },
+                                        title = "Light",
+                                        icon = Icons.Default.LightMode,
+                                        modifier = Modifier.weight(1f)
+                                    )
+
+                                    // Dark Mode Card
+                                    ThemePreviewCard(
+                                        selected = themeViewModel.isDarkMode.value,
+                                        onClick = {
+                                            themeViewModel.setTheme(true)
+                                            themeViewModel.saveThemePreference(context)
+                                        },
+                                        title = "Dark",
+                                        icon = Icons.Default.DarkMode,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
 
                     // Account Actions (always visible)
                     if (!isEditing) {
                         Spacer(Modifier.height(8.dp))
 
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             shape = RoundedCornerShape(16.dp)
                         ) {
                             Column(modifier = Modifier.padding(20.dp)) {
                                 Text(
                                     "Account Settings",
-                                    fontSize = 20.sp,
+                                    style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
 
                                 Spacer(Modifier.height(16.dp))
@@ -496,7 +549,7 @@ fun ProfileScreen(navController: NavController) {
                                     )
 
                                     Divider(
-                                        color = Color.White.copy(alpha = 0.1f),
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                                         modifier = Modifier.padding(vertical = 12.dp)
                                     )
                                 }
@@ -508,7 +561,7 @@ fun ProfileScreen(navController: NavController) {
                                 )
 
                                 Divider(
-                                    color = Color.White.copy(alpha = 0.1f),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                                     modifier = Modifier.padding(vertical = 12.dp)
                                 )
 
@@ -545,7 +598,7 @@ fun ProfileScreen(navController: NavController) {
             title = {
                 Text(
                     if (isOwner) "⚠️ Delete Company" else "Delete Account",
-                    color = Color.Red,
+                    color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -554,9 +607,9 @@ fun ProfileScreen(navController: NavController) {
                     if (isOwner) {
                         Text(
                             "WARNING: This will permanently delete:",
-                            color = Color.Red,
+                            color = MaterialTheme.colorScheme.error,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
+                            style = MaterialTheme.typography.bodyLarge
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(
@@ -566,19 +619,19 @@ fun ProfileScreen(navController: NavController) {
                                     "• All company data\n" +
                                     "• Your owner account\n\n" +
                                     "This action CANNOT be undone!",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 22.sp
                         )
                         Spacer(Modifier.height(16.dp))
                         Text(
                             "Type '$requiredText' to confirm:",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Medium
                         )
                     } else {
                         Text(
                             "Are you sure you want to delete your account?",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Medium
                         )
                         Spacer(Modifier.height(8.dp))
@@ -587,14 +640,14 @@ fun ProfileScreen(navController: NavController) {
                                     "• Remove you from ${userProfile?.companyName}\n" +
                                     "• Delete all your data\n" +
                                     "• Cannot be undone",
-                            color = Color.White.copy(alpha = 0.8f),
-                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.bodyMedium,
                             lineHeight = 20.sp
                         )
                         Spacer(Modifier.height(16.dp))
                         Text(
                             "Type '$requiredText' to confirm:",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -607,21 +660,21 @@ fun ProfileScreen(navController: NavController) {
                             confirmText = it.uppercase()
                             deleteError = ""
                         },
-                        placeholder = { Text(requiredText, color = Color.White.copy(alpha = 0.4f)) },
+                        placeholder = { Text(requiredText, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)) },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !deleting,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color.Red,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.5f)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
                         ),
                         singleLine = true
                     )
 
                     if (deleteError.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        Text(deleteError, color = Color.Red, fontSize = 12.sp)
+                        Text(deleteError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             },
@@ -768,19 +821,19 @@ fun ProfileScreen(navController: NavController) {
                     },
                     enabled = !deleting && confirmText == requiredText,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Red,
-                        disabledContainerColor = Color.Red.copy(alpha = 0.3f)
+                        containerColor = MaterialTheme.colorScheme.error,
+                        disabledContainerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
                     )
                 ) {
                     if (deleting) {
                         CircularProgressIndicator(
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Deleting...", color = Color.White)
+                        Text("Deleting...", color = MaterialTheme.colorScheme.onSurface)
                     } else {
-                        Text(if (isOwner) "Delete Company" else "Delete Account", color = Color.White)
+                        Text(if (isOwner) "Delete Company" else "Delete Account", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             },
@@ -791,7 +844,7 @@ fun ProfileScreen(navController: NavController) {
                     },
                     enabled = !deleting
                 ) {
-                    Text("Cancel", color = Color.White)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
                 }
             },
             containerColor = DarkSurface
@@ -817,13 +870,13 @@ fun ProfileScreen(navController: NavController) {
                     changePasswordError = ""
                 }
             },
-            title = { Text("Change Password", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text("Change Password", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         "Enter your current password and choose a new one",
-                        color = Color.White.copy(alpha = 0.7f),
-                        fontSize = 14.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
                     )
 
                     Spacer(Modifier.height(16.dp))
@@ -848,18 +901,15 @@ fun ProfileScreen(navController: NavController) {
                                 Icon(
                                     if (showCurrentPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                                     contentDescription = if (showCurrentPassword) "Hide password" else "Show password",
-                                    tint = Color.White.copy(alpha = 0.6f)
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                             }
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            disabledTextColor = Color.White.copy(alpha = 0.5f),
-                            focusedLabelColor = Color(0xFF9C27B0),
-                            unfocusedLabelColor = Color.White.copy(alpha = 0.6f),
-                            focusedBorderColor = Color(0xFF9C27B0),
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
                         ),
                         singleLine = true
                     )
@@ -886,18 +936,15 @@ fun ProfileScreen(navController: NavController) {
                                 Icon(
                                     if (showNewPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                                     contentDescription = if (showNewPassword) "Hide password" else "Show password",
-                                    tint = Color.White.copy(alpha = 0.6f)
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                             }
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            disabledTextColor = Color.White.copy(alpha = 0.5f),
-                            focusedLabelColor = Color(0xFF9C27B0),
-                            unfocusedLabelColor = Color.White.copy(alpha = 0.6f),
-                            focusedBorderColor = Color(0xFF9C27B0),
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
                         ),
                         singleLine = true
                     )
@@ -924,18 +971,15 @@ fun ProfileScreen(navController: NavController) {
                                 Icon(
                                     if (showConfirmPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                                     contentDescription = if (showConfirmPassword) "Hide password" else "Show password",
-                                    tint = Color.White.copy(alpha = 0.6f)
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                             }
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            disabledTextColor = Color.White.copy(alpha = 0.5f),
-                            focusedLabelColor = Color(0xFF9C27B0),
-                            unfocusedLabelColor = Color.White.copy(alpha = 0.6f),
-                            focusedBorderColor = Color(0xFF9C27B0),
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            focusedLabelColor = MaterialTheme.colorScheme.primary
                         ),
                         singleLine = true
                     )
@@ -950,8 +994,8 @@ fun ProfileScreen(navController: NavController) {
                     ) {
                         Text(
                             "Password must:",
-                            color = Color.White.copy(alpha = 0.8f),
-                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium
                         )
                         Spacer(Modifier.height(6.dp))
@@ -974,18 +1018,18 @@ fun ProfileScreen(navController: NavController) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.Red.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 Icons.Default.Error,
                                 contentDescription = null,
-                                tint = Color.Red,
+                                tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(changePasswordError, color = Color.Red, fontSize = 13.sp)
+                            Text(changePasswordError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -1089,20 +1133,20 @@ fun ProfileScreen(navController: NavController) {
                     },
                     enabled = !changingPassword,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF4A148C),
-                        disabledContainerColor = Color(0xFF4A148C).copy(alpha = 0.5f)
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                     )
                 ) {
                     if (changingPassword) {
                         CircularProgressIndicator(
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Changing...", color = Color.White)
+                        Text("Changing...", color = MaterialTheme.colorScheme.onSurface)
                     } else {
-                        Text("Change Password", color = Color.White)
+                        Text("Change Password", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             },
@@ -1119,7 +1163,7 @@ fun ProfileScreen(navController: NavController) {
                     },
                     enabled = !changingPassword
                 ) {
-                    Text("Cancel", color = Color.White)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
                 }
             },
             containerColor = DarkSurface
@@ -1136,7 +1180,7 @@ fun ProfileInfoCard(
     value: String
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
@@ -1148,22 +1192,22 @@ fun ProfileInfoCard(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = Color(0xFF9C27B0),
+                tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(32.dp)
             )
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(
                     label,
-                    fontSize = 12.sp,
-                    color = Color.White.copy(alpha = 0.6f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     value,
-                    fontSize = 16.sp,
-                    color = Color.White,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -1179,14 +1223,14 @@ fun PasswordRequirement(met: Boolean, text: String) {
         Icon(
             if (met) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
             contentDescription = null,
-            tint = if (met) Color(0xFF4CAF50) else Color.White.copy(alpha = 0.4f),
+            tint = if (met) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
             modifier = Modifier.size(16.dp)
         )
         Spacer(Modifier.width(8.dp))
         Text(
             text,
-            color = if (met) Color.White else Color.White.copy(alpha = 0.6f),
-            fontSize = 12.sp
+            color = if (met) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            style = MaterialTheme.typography.labelMedium
         )
     }
 }
@@ -1208,21 +1252,92 @@ fun AccountActionButton(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (isDestructive) Color.Red else Color.White,
+            tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(24.dp)
         )
         Spacer(Modifier.width(16.dp))
         Text(
             label,
-            fontSize = 16.sp,
-            color = if (isDestructive) Color.Red else Color.White,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Medium
         )
         Spacer(Modifier.weight(1f))
         Icon(
             Icons.Default.ChevronRight,
             contentDescription = null,
-            tint = if (isDestructive) Color.Red else Color.White.copy(alpha = 0.5f)
+            tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
         )
+    }
+}
+
+@Composable
+fun ThemePreviewCard(
+    selected: Boolean,
+    onClick: () -> Unit,
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor = if (title == "Light") Color(0xFFFAFAFA) else Color(0xFF1A1A1A)
+    val textColor = if (title == "Light") Color(0xFF1A1A1A) else Color.White
+    val borderColor = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
+
+    Card(
+        modifier = modifier
+            .aspectRatio(1f)
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = backgroundColor),
+        shape = RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            width = if (selected) 3.dp else 1.dp,
+            color = if (selected) borderColor else textColor.copy(alpha = 0.2f)
+        )
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Theme Preview Content
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = title,
+                    tint = textColor,
+                    modifier = Modifier.size(40.dp)
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    title,
+                    fontWeight = FontWeight.Bold,
+                    color = textColor,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            // Selected Indicator
+            if (selected) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .size(24.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.Check,
+                        contentDescription = "Selected",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
     }
 }

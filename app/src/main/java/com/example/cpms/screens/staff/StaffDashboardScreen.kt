@@ -173,8 +173,11 @@ fun StaffDashboardScreen(navController: NavController) {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color(0xFF664FA3), Color(0xFF4A148C))
+                    Brush.linearGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.secondary
+                        )
                     )
                 )
                 .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
@@ -188,14 +191,14 @@ fun StaffDashboardScreen(navController: NavController) {
                 Column {
                     Text(
                         "Welcome back!",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 18.sp
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         userName,
-                        color = Color.White,
-                        fontSize = 28.sp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -206,7 +209,7 @@ fun StaffDashboardScreen(navController: NavController) {
                         .size(72.dp)
                         .clip(CircleShape)
                         .background(Color.White.copy(alpha = 0.2f))
-                        .border(2.dp, Color.White, CircleShape)
+                        .border(2.dp, MaterialTheme.colorScheme.onPrimary, CircleShape)
                         .clickable { navController.navigate(Screen.Profile.route) },
                     contentAlignment = Alignment.Center
                 ) {
@@ -254,37 +257,38 @@ fun StaffDashboardScreen(navController: NavController) {
             FilterChip(
                 selected = selectedFilter == "all",
                 onClick = { selectedFilter = "all" },
-                label = { Text("All (${tasks.size})", fontSize = 13.sp) }, // Smaller text
+                label = { Text("All (${tasks.size})", style = MaterialTheme.typography.labelMedium) }, // Smaller text
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Color(0xFF4A148C),
-                    selectedLabelColor = Color.White
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
             FilterChip(
                 selected = selectedFilter == "todo",
                 onClick = { selectedFilter = "todo" },
-                label = { Text("To Do (${tasks.count { it.status == "todo" }})", fontSize = 13.sp) },
+                label = { Text("To Do (${tasks.count { it.status == "todo" }})", style = MaterialTheme.typography.labelMedium) },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Color(0xFF4A148C),
-                    selectedLabelColor = Color.White
+                    selectedContainerColor = Color(0xFFFF9800),
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
             FilterChip(
                 selected = selectedFilter == "in_progress",
                 onClick = { selectedFilter = "in_progress" },
-                label = { Text("In Progress (${tasks.count { it.status == "in_progress" }})", fontSize = 13.sp) },
+                label = { Text("In Progress (${tasks.count { it.status == "in_progress" }})", style =
+                    MaterialTheme.typography.labelMedium) },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Color(0xFF4A148C),
-                    selectedLabelColor = Color.White
+                    selectedContainerColor = Color(0xFF2196F3),
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
             FilterChip(
                 selected = selectedFilter == "done",
                 onClick = { selectedFilter = "done" },
-                label = { Text("Done (${tasks.count { it.status == "done" }})", fontSize = 13.sp) },
+                label = { Text("Done (${tasks.count { it.status == "done" }})", style =  MaterialTheme.typography.labelMedium) },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Color(0xFF4A148C),
-                    selectedLabelColor = Color.White
+                    selectedContainerColor = Color(0xFF4CAF50),
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
@@ -295,7 +299,7 @@ fun StaffDashboardScreen(navController: NavController) {
                 loading -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
-                        color = Color(0xFF4A148C)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
                 tasks.isEmpty() -> {
@@ -308,14 +312,14 @@ fun StaffDashboardScreen(navController: NavController) {
                         Icon(
                             Icons.Default.Assignment,
                             contentDescription = null,
-                            tint = Color.Gray.copy(alpha = 0.5f),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                             modifier = Modifier.size(80.dp)
                         )
                         Spacer(Modifier.height(16.dp))
                         Text(
                             "No tasks assigned yet",
-                            fontSize = 18.sp,
-                            color = Color.Gray,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -358,7 +362,7 @@ fun StaffTaskCard(
         "todo" -> Color(0xFFFF9800)
         "in_progress" -> Color(0xFF2196F3)
         "done" -> Color(0xFF4CAF50)
-        else -> Color.Gray
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     val statusText = when (task.status) {
@@ -384,7 +388,7 @@ fun StaffTaskCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -394,7 +398,7 @@ fun StaffTaskCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Text(task.title, fontWeight = FontWeight.SemiBold, color = DetailsText)
+                    Text(task.title, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.width(8.dp))
 
                     // Priority Badge
@@ -404,14 +408,14 @@ fun StaffTaskCard(
                             "high" -> Color(0xFFE53935)
                             "medium" -> Color(0xFFFB8C00)
                             "low" -> Color(0xFF43A047)
-                            else -> Color.Gray
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         }
                     ) {
                         Text(
                             priority.uppercase(),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = Color.White,
-                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -423,7 +427,7 @@ fun StaffTaskCard(
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = "Remove from my tasks",
-                            tint = Color.Red,
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -436,8 +440,8 @@ fun StaffTaskCard(
             if (task.description.isNotEmpty()) {
                 Text(
                     task.description,
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     maxLines = 2
                 )
                 Spacer(Modifier.height(12.dp))
@@ -451,13 +455,13 @@ fun StaffTaskCard(
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp)),
                 color = statusColor,
-                trackColor = Color.Gray.copy(alpha = 0.3f)
+                trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 "${task.progress}% Complete",
-                fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.6f)
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
 
             Spacer(Modifier.height(12.dp))
@@ -475,9 +479,9 @@ fun StaffTaskCard(
                     Text(
                         statusText,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -486,14 +490,14 @@ fun StaffTaskCard(
                         Icon(
                             Icons.Default.CalendarToday,
                             contentDescription = null,
-                            tint = if (isOverdue) Color.Red else Color.White.copy(alpha = 0.7f),
+                            tint = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
                             dueDateText,
-                            fontSize = 12.sp,
-                            color = if (isOverdue) Color.Red else Color.White.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (isOverdue) FontWeight.Bold else FontWeight.Normal
                         )
                     }
@@ -506,11 +510,11 @@ fun StaffTaskCard(
     if (showRemoveDialog) {
         AlertDialog(
             onDismissRequest = { showRemoveDialog = false },
-            title = { Text("Remove Task?", color = Color.White) },
+            title = { Text("Remove Task?", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Text(
                     "This will unassign you from this task. The task will still exist in the project.",
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                 )
             },
             confirmButton = {
@@ -543,15 +547,15 @@ fun StaffTaskCard(
                         }
                     }
                 ) {
-                    Text("Remove", color = Color.Red)
+                    Text("Remove", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRemoveDialog = false }) {
-                    Text("Cancel", color = Color.White)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
                 }
             },
-            containerColor = Color(0xFF2C2C2C)
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }

@@ -50,6 +50,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.example.cpms.utils.RequestNotificationPermission
+import com.example.cpms.viewmodel.ThemeViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +62,12 @@ class MainActivity : ComponentActivity() {
 
 
         setContent {
+            val themeViewModel: ThemeViewModel = viewModel()
+            themeViewModel.loadThemePreference(this)
+            // Load theme preference on app start
+            LaunchedEffect(Unit) {
+                themeViewModel.loadThemePreference(this@MainActivity)
+            }
             CPMSTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -69,7 +76,7 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     RequestNotificationPermission()
 
-                    CPMSNavHost(navController = navController, viewModel = viewModel())
+                    CPMSNavHost(navController = navController, viewModel = viewModel(), themeViewModel = themeViewModel)
 
 
                 }

@@ -51,14 +51,14 @@ fun ProjectDetailsScreen(
 ) {
     val projectId = viewModel.selectedProjectId ?: run {
         Box(Modifier.fillMaxSize(), Alignment.Center) {
-            Text("No project selected", color = Color.Red)
+            Text("No project selected", color = MaterialTheme.colorScheme.error)
         }
         return
     }
 
     val projectData = viewModel.selectedProjectData ?: run {
         Box(Modifier.fillMaxSize(), Alignment.Center) {
-            CircularProgressIndicator(color = ProgressBarColor2)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
         }
         return
     }
@@ -101,8 +101,11 @@ fun ProjectDetailsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF664FA3), Color(0xFF4A148C))
+                Brush.linearGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.secondary
+                    )
                 )
             )
             .padding(16.dp)
@@ -116,20 +119,20 @@ fun ProjectDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { navController.popBackStack() }) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onPrimary)
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         projectData["title"] as? String ?: "Untitled",
                         style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         "Client: ${projectData["client"] as? String ?: "N/A"}",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
                     )
                 }
             }
@@ -181,7 +184,7 @@ fun ProjectDetailsScreen(
                             .fillMaxWidth()
                             .height(200.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.1f))
+                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f))
                             .clickable { showCoverOptions = true },
                         contentAlignment = Alignment.Center
                     ) {
@@ -192,14 +195,14 @@ fun ProjectDetailsScreen(
                             Icon(
                                 Icons.Default.AddAPhoto,
                                 contentDescription = "Add Cover",
-                                tint = Color.White.copy(alpha = 0.5f),
+                                tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
                                 modifier = Modifier.size(48.dp)
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 "Add Cover Photo",
-                                color = Color.White.copy(alpha = 0.7f),
-                                fontSize = 14.sp
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
                     }
@@ -210,12 +213,12 @@ fun ProjectDetailsScreen(
         // DETAILS CARD
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = CardBackground2),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text("Project Details", fontWeight = FontWeight.Bold, color = DetailsText, fontSize = 18.sp)
+                    Text("Project Details", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
 
                     Spacer(Modifier.height(12.dp))
 
@@ -223,7 +226,7 @@ fun ProjectDetailsScreen(
                     Surface(color = getStatusColor(status), shape = RoundedCornerShape(8.dp)) {
                         Text(
                             status.replaceFirstChar { it.uppercase() },
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             fontWeight = FontWeight.Bold
                         )
@@ -238,17 +241,17 @@ fun ProjectDetailsScreen(
                             .fillMaxWidth()
                             .height(12.dp)
                             .clip(RoundedCornerShape(6.dp)),
-                        color = ProgressBarColor2,
-                        trackColor = ProgressBarColor.copy(alpha = 0.3f)
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)
                     )
                     Spacer(Modifier.height(4.dp))
-                    Text("$progress% Complete", color = DetailsText.copy(alpha = 0.8f))
+                    Text("$progress% Complete", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
 
                     Spacer(Modifier.height(12.dp))
 
                     val description = projectData["description"] as? String ?: ""
                     if (description.isNotBlank()) {
-                        Text(description, color = DetailsText.copy(alpha = 0.9f))
+                        Text(description, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f))
                     }
                 }
             }
@@ -261,9 +264,9 @@ fun ProjectDetailsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Tasks", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Tasks", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                 IconButton(onClick = { showAddTaskPopup = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Task", tint = Color.White)
+                    Icon(Icons.Default.Add, contentDescription = "Add Task", tint = MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -281,14 +284,14 @@ fun ProjectDetailsScreen(
 
         // GALLERY SECTION
         item {
-            Text("Photo Gallery", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("Photo Gallery", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
         }
 
         item {
             val images = (projectData["imageBase64List"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
 
             if (images.isEmpty()) {
-                Text("No photos yet", color = Color.White.copy(alpha = 0.7f))
+                Text("No photos yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 // Display images in rows of 3
                 val rows = images.chunked(3)
@@ -306,7 +309,7 @@ fun ProjectDetailsScreen(
                                         .weight(1f)
                                         .aspectRatio(1f)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(Color.Gray.copy(alpha = 0.3f))
+                                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
                                         .clickable { viewModel.setProjectCover(projectId, base64) }
                                 ) {
                                     val bitmap = remember(base64) { ImageUtils.base64ToBitmap(base64) }
@@ -325,7 +328,7 @@ fun ProjectDetailsScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.Delete,
-                                            tint = Color.Red,
+                                            tint = MaterialTheme.colorScheme.error,
                                             modifier = Modifier.size(20.dp),
                                             contentDescription = ""
                                         )
@@ -351,7 +354,7 @@ fun ProjectDetailsScreen(
                                                     viewModel.deleteImageFromProject(projectId, base64)
                                                     showDelete = false
                                                 }) {
-                                                    Text("Delete", color = Color.Red)
+                                                    Text("Delete", color = MaterialTheme.colorScheme.error)
                                                 }
                                             },
                                             dismissButton = {
@@ -376,11 +379,11 @@ fun ProjectDetailsScreen(
             Button(
                 onClick = { imagePicker.launch("image/*") },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = ProgressBarColor2)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
-                Icon(Icons.Default.AddAPhoto, tint = Color.White, contentDescription = "")
+                Icon(Icons.Default.AddAPhoto, tint = MaterialTheme.colorScheme.onPrimaryContainer, contentDescription = "")
                 Spacer(Modifier.width(8.dp))
-                Text("Add Photo", color = Color.White)
+                Text("Add Photo", color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
 
@@ -428,7 +431,7 @@ fun ProjectDetailsScreen(
                             imagePicker.launch("image/*")
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = ProgressBarColor2)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Icon(Icons.Default.Upload, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
@@ -441,7 +444,7 @@ fun ProjectDetailsScreen(
                     if (galleryImages.isNotEmpty()) {
                         Text(
                             "Or choose from gallery:",
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
 
@@ -505,8 +508,8 @@ fun ProjectDetailsScreen(
                     } else {
                         Text(
                             "No photos in gallery yet",
-                            fontSize = 12.sp,
-                            color = Color.Gray
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -586,7 +589,7 @@ fun TaskCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = CardBackground2)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -594,9 +597,9 @@ fun TaskCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(title, fontWeight = FontWeight.SemiBold, color = DetailsText, fontSize = 16.sp)
+                Text(title, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
                 IconButton(onClick = { onDelete(taskId) }) {
-                    Icon(Icons.Default.Delete, tint = Color.Red, contentDescription = "")
+                    Icon(Icons.Default.Delete, tint = MaterialTheme.colorScheme.error, contentDescription = "")
                 }
             }
 
@@ -604,8 +607,8 @@ fun TaskCard(
 
             Text(
                 "Assigned to: ${assignedToName ?: if (assignedToId != null) "Loading..." else "Unassigned"}",
-                color = DetailsText.copy(alpha = 0.8f),
-                fontSize = 14.sp
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                style = MaterialTheme.typography.bodyMedium
             )
 
             Spacer(Modifier.height(8.dp))
@@ -613,8 +616,8 @@ fun TaskCard(
             LinearProgressIndicator(
                 progress = progress / 100f,
                 modifier = Modifier.fillMaxWidth(),
-                color = ProgressBarColor2,
-                trackColor = ProgressBarColor.copy(alpha = 0.3f)
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)
             )
 
             // Task Photos Row
@@ -630,7 +633,7 @@ fun TaskCard(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color.Gray.copy(alpha = 0.3f))
+                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
                         ) {
                             val bitmap = remember(photoBase64) { ImageUtils.base64ToBitmap(photoBase64) }
                             if (bitmap != null) {
@@ -649,12 +652,12 @@ fun TaskCard(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF9C27B0).copy(alpha = 0.3f)),
+                                .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 "+${taskPhotos.size - 4}",
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -669,7 +672,7 @@ fun TaskCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF1E1E1E), RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -680,14 +683,14 @@ fun TaskCard(
                     ) {
                         Text(
                             "Recent Comments",
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White.copy(alpha = 0.7f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             "${comments.size}",
-                            fontSize = 12.sp,
-                            color = Color.White.copy(alpha = 0.5f)
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )
                     }
 
@@ -699,23 +702,23 @@ fun TaskCard(
                             ) {
                                 Text(
                                     comment.userName,
-                                    fontSize = 12.sp,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF9C27B0)
+                                    color = MaterialTheme.colorScheme.secondary
                                 )
                                 comment.createdAt?.toDate()?.let { date ->
                                     val formatter = SimpleDateFormat("MMM dd", Locale.getDefault())
                                     Text(
                                         formatter.format(date),
-                                        fontSize = 10.sp,
-                                        color = Color.White.copy(alpha = 0.5f)
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                     )
                                 }
                             }
                             Text(
                                 comment.text,
-                                fontSize = 12.sp,
-                                color = Color.White.copy(alpha = 0.8f),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                                 maxLines = 2
                             )
                         }
@@ -727,10 +730,10 @@ fun TaskCard(
 
             Button(
                 onClick = { onAssign(taskMap) },
-                colors = ButtonDefaults.buttonColors(containerColor = AddButtonColor),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (assignedToId == null) "Assign" else "Reassign", color = Color.White)
+                Text(if (assignedToId == null) "Assign" else "Reassign", color = MaterialTheme.colorScheme.onSecondary)
             }
         }
     }

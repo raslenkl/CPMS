@@ -25,6 +25,7 @@ import com.example.cpms.screens.login.WelcomeScreen
 import com.example.cpms.screens.owner.DashboardScreen
 import com.example.cpms.viewmodel.ChatViewModel
 import com.example.cpms.viewmodel.ProjectViewModel
+import com.example.cpms.viewmodel.ThemeViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -32,7 +33,9 @@ import kotlinx.coroutines.tasks.await
 @Composable
 fun CPMSNavHost(
     navController: NavHostController,
-    viewModel: ProjectViewModel
+    viewModel: ProjectViewModel,
+    themeViewModel: ThemeViewModel // Add this
+
 ) {
     var startDestination by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(true) }
@@ -170,7 +173,7 @@ fun CPMSNavHost(
 
             // Chat List with NavBar
             composable(Screen.ChatList.route) {
-                ScreenWithNavBar(navController, "chat_list") {
+                ScreenWithNavBar(navController, "Chat") {
                     ChatListScreen(navController) }
 
             }
@@ -191,7 +194,7 @@ fun CPMSNavHost(
             // Profile with NavBar
             composable(Screen.Profile.route) {
                 ScreenWithNavBar(navController, "Profile") {
-                    ProfileScreen(navController)
+                    ProfileScreen(navController, themeViewModel)
                 }
             }
 

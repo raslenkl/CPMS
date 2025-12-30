@@ -1,6 +1,7 @@
 // screens/JoinCompanyScreen.kt
 package com.example.cpms.screens
 
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -20,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -32,10 +32,11 @@ import com.example.cpms.utils.ImageUtils
 import com.example.cpms.utils.NotificationHelper.sendPushNotification
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JoinCompanyScreen(navController: NavController) {
@@ -52,7 +53,6 @@ fun JoinCompanyScreen(navController: NavController) {
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var success by remember { mutableStateOf(false) }
-
     var showInfoDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
@@ -92,8 +92,9 @@ fun JoinCompanyScreen(navController: NavController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF4A148C))
+            .background(MaterialTheme.colorScheme.primary)
             .padding(24.dp)
+            .padding(top = 30.dp)
     ) {
         Box(
             modifier = Modifier
@@ -101,9 +102,13 @@ fun JoinCompanyScreen(navController: NavController) {
                 .align(Alignment.Center)
         ) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                modifier = Modifier
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -115,33 +120,50 @@ fun JoinCompanyScreen(navController: NavController) {
                         "Request to Join Company",
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF4A148C)
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Text(
+                        "Fill in your details to request access",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
                     )
 
                     Spacer(Modifier.height(24.dp))
 
                     if (loading) {
-                        CircularProgressIndicator(color = Color(0xFF4A148C))
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(16.dp))
-                        Text("Loading companies...", color = Color.Gray)
+                        Text(
+                            "Loading companies...",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     } else {
                         // Profile Photo Section
                         Text(
                             "Profile Photo *",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.align(Alignment.Start)
                         )
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(12.dp))
 
                         Box(
                             modifier = Modifier
                                 .size(120.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFF5F5F5))
-                                .border(2.dp, Color(0xFF4A148C), CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .border(
+                                    3.dp,
+                                    MaterialTheme.colorScheme.primary,
+                                    CircleShape
+                                )
                                 .clickable { imagePicker.launch("image/*") },
                             contentAlignment = Alignment.Center
                         ) {
@@ -162,14 +184,14 @@ fun JoinCompanyScreen(navController: NavController) {
                                     Icon(
                                         Icons.Default.AddAPhoto,
                                         contentDescription = "Add Photo",
-                                        tint = Color(0xFF4A148C),
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(40.dp)
                                     )
                                     Spacer(Modifier.height(8.dp))
                                     Text(
-                                        "Tap to add photo",
+                                        "Tap to add",
                                         fontSize = 12.sp,
-                                        color = Color.Gray
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -183,7 +205,11 @@ fun JoinCompanyScreen(navController: NavController) {
                             label = { Text("First Name *") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                focusedLabelColor = MaterialTheme.colorScheme.primary
+                            )
                         )
 
                         Spacer(Modifier.height(16.dp))
@@ -194,7 +220,11 @@ fun JoinCompanyScreen(navController: NavController) {
                             label = { Text("Last Name *") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                focusedLabelColor = MaterialTheme.colorScheme.primary
+                            )
                         )
 
                         Spacer(Modifier.height(16.dp))
@@ -205,10 +235,18 @@ fun JoinCompanyScreen(navController: NavController) {
                             label = { Text("Contact Number *") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(16.dp),
                             leadingIcon = {
-                                Icon(Icons.Default.Phone, contentDescription = null)
-                            }
+                                Icon(
+                                    Icons.Default.Phone,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                focusedLabelColor = MaterialTheme.colorScheme.primary
+                            )
                         )
 
                         Spacer(Modifier.height(16.dp))
@@ -219,10 +257,18 @@ fun JoinCompanyScreen(navController: NavController) {
                             label = { Text("Email *") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(16.dp),
                             leadingIcon = {
-                                Icon(Icons.Default.Email, contentDescription = null)
-                            }
+                                Icon(
+                                    Icons.Default.Email,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                focusedLabelColor = MaterialTheme.colorScheme.primary
+                            )
                         )
 
                         Spacer(Modifier.height(16.dp))
@@ -239,14 +285,24 @@ fun JoinCompanyScreen(navController: NavController) {
                                 readOnly = true,
                                 label = { Text("Company *") },
                                 placeholder = { Text("Select a company") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                                },
                                 modifier = Modifier
                                     .menuAnchor()
                                     .fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 leadingIcon = {
-                                    Icon(Icons.Default.Business, contentDescription = null)
-                                }
+                                    Icon(
+                                        Icons.Default.Business,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                    focusedLabelColor = MaterialTheme.colorScheme.primary
+                                )
                             )
 
                             ExposedDropdownMenu(
@@ -274,17 +330,22 @@ fun JoinCompanyScreen(navController: NavController) {
                         }
 
                         if (error.isNotEmpty()) {
-                            Spacer(Modifier.height(8.dp))
-                            Text(error, color = Color.Red, fontSize = 14.sp)
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                error,
+                                color = MaterialTheme.colorScheme.error,
+                                fontSize = 14.sp
+                            )
                         }
 
                         if (success) {
                             Spacer(Modifier.height(16.dp))
                             Card(
                                 colors = CardDefaults.cardColors(
-                                    containerColor = Color(0xFF4CAF50).copy(alpha = 0.1f)
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer
                                 ),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(16.dp),
@@ -293,13 +354,13 @@ fun JoinCompanyScreen(navController: NavController) {
                                     Icon(
                                         Icons.Default.CheckCircle,
                                         contentDescription = null,
-                                        tint = Color(0xFF4CAF50),
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(32.dp)
                                     )
                                     Spacer(Modifier.width(12.dp))
                                     Text(
                                         "Request sent successfully!\nWaiting for owner approval.",
-                                        color = Color(0xFF2E7D32),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -313,7 +374,6 @@ fun JoinCompanyScreen(navController: NavController) {
                             onClick = {
                                 error = ""
 
-                                // Validation
                                 when {
                                     firstName.isBlank() -> error = "First name is required"
                                     lastName.isBlank() -> error = "Last name is required"
@@ -326,7 +386,6 @@ fun JoinCompanyScreen(navController: NavController) {
 
                                         val db = FirebaseFirestore.getInstance()
 
-                                        // Check if email is already in use
                                         db.collection("users")
                                             .whereEqualTo("email", email)
                                             .get()
@@ -337,19 +396,17 @@ fun JoinCompanyScreen(navController: NavController) {
                                                     return@addOnSuccessListener
                                                 }
 
-                                                // Check if there's already a pending request with this email
                                                 db.collection("join_requests")
                                                     .whereEqualTo("email", email)
                                                     .whereEqualTo("status", "pending")
                                                     .get()
                                                     .addOnSuccessListener { requestSnapshot ->
                                                         if (!requestSnapshot.isEmpty) {
-                                                            error = "You already have a pending request with this email"
+                                                            error = "You already have a pending request"
                                                             submitting = false
                                                             return@addOnSuccessListener
                                                         }
 
-                                                        // All checks passed, create the request
                                                         val requestData = hashMapOf<String, Any>(
                                                             "firstName" to firstName,
                                                             "lastName" to lastName,
@@ -364,7 +421,6 @@ fun JoinCompanyScreen(navController: NavController) {
                                                         db.collection("join_requests")
                                                             .add(requestData)
                                                             .addOnSuccessListener { requestDoc ->
-                                                                // Get ownerId
                                                                 db.collection("companies")
                                                                     .document(selectedCompany!!)
                                                                     .get()
@@ -376,11 +432,10 @@ fun JoinCompanyScreen(navController: NavController) {
                                                                             return@addOnSuccessListener
                                                                         }
 
-                                                                        // Send notification to owner
                                                                         val notificationData = hashMapOf<String, Any>(
                                                                             "userId" to ownerUid,
                                                                             "title" to "New Join Request",
-                                                                            "body" to "$firstName $lastName wants to join your company",
+                                                                            "body" to "$firstName $lastName wants to join",
                                                                             "type" to "join_request",
                                                                             "requestId" to requestDoc.id,
                                                                             "requestData" to requestData,
@@ -394,24 +449,23 @@ fun JoinCompanyScreen(navController: NavController) {
                                                                                 success = true
                                                                                 submitting = false
 
-                                                                                // Send push notification to owner
                                                                                 CoroutineScope(Dispatchers.IO).launch {
                                                                                     try {
                                                                                         sendPushNotification(
                                                                                             userId = ownerUid,
                                                                                             title = "New Join Request",
-                                                                                            body = "$firstName $lastName wants to join your company",
+                                                                                            body = "$firstName $lastName wants to join",
                                                                                             type = "join_request",
                                                                                             projectId = null,
                                                                                             taskId = null
                                                                                         )
                                                                                     } catch (e: Exception) {
-                                                                                        println("Error sending push notification: ${e.message}")
+                                                                                        println("Push notification error: ${e.message}")
                                                                                     }
                                                                                 }
                                                                             }
                                                                             .addOnFailureListener { e ->
-                                                                                error = "Request sent, but notification failed: ${e.message}"
+                                                                                error = "Notification failed: ${e.message}"
                                                                                 submitting = false
                                                                             }
                                                                     }
@@ -426,7 +480,7 @@ fun JoinCompanyScreen(navController: NavController) {
                                                             }
                                                     }
                                                     .addOnFailureListener { e ->
-                                                        error = "Failed to check existing requests: ${e.message}"
+                                                        error = "Failed to check requests: ${e.message}"
                                                         submitting = false
                                                     }
                                             }
@@ -442,19 +496,32 @@ fun JoinCompanyScreen(navController: NavController) {
                                 .fillMaxWidth()
                                 .height(56.dp),
                             shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A148C))
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
                         ) {
                             if (submitting) {
-                                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                                CircularProgressIndicator(
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(24.dp)
+                                )
                             } else {
-                                Text("Submit Request", fontSize = 18.sp, color = Color.White)
+                                Text(
+                                    "Submit Request",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             }
                         }
 
                         Spacer(Modifier.height(16.dp))
 
                         TextButton(onClick = { navController.popBackStack() }) {
-                            Text("Cancel", color = Color(0xFF4A148C))
+                            Text(
+                                "Cancel",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
                         }
                     }
                 }
@@ -468,12 +535,12 @@ fun JoinCompanyScreen(navController: NavController) {
                     .offset(x = 20.dp, y = (-28).dp)
                     .size(56.dp)
                     .shadow(12.dp, CircleShape)
-                    .background(Color(0xFFA361FF), CircleShape)
+                    .background(MaterialTheme.colorScheme.secondary, CircleShape)
             ) {
                 Icon(
                     imageVector = Icons.Default.Info,
                     contentDescription = "How it works",
-                    tint = Color.White,
+                    tint = MaterialTheme.colorScheme.onSecondary,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -484,7 +551,13 @@ fun JoinCompanyScreen(navController: NavController) {
     if (showInfoDialog) {
         AlertDialog(
             onDismissRequest = { showInfoDialog = false },
-            title = { Text("How it works", fontWeight = FontWeight.Bold) },
+            title = {
+                Text(
+                    "How it works",
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
             text = {
                 Text(
                     "1. Upload your profile photo\n" +
@@ -493,15 +566,21 @@ fun JoinCompanyScreen(navController: NavController) {
                             "4. Submit your request\n\n" +
                             "The company owner will review your request and approve or reject it.\n\n" +
                             "Once approved, you will receive an email with your login credentials.",
-                    lineHeight = 24.sp
+                    lineHeight = 24.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showInfoDialog = false }) {
-                    Text("Got it", color = Color(0xFF4A148C))
+                    Text(
+                        "Got it",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             },
-            shape = RoundedCornerShape(16.dp)
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(20.dp)
         )
     }
 }

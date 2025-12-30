@@ -154,28 +154,28 @@ fun TaskDetailScreen(
     }
 
     Scaffold(
-        containerColor = DashboardBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Task Details", color = Color.White) },
+                title = { Text("Task Details", color = MaterialTheme.colorScheme.onPrimary) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF4A148C)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             )
         }
     ) { padding ->
         if (loading) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Color(0xFF4A148C))
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else if (task == null) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Task not found", color = Color.White)
+                Text("Task not found", color = MaterialTheme.colorScheme.onSurface)
             }
         } else {
             LazyColumn(
@@ -188,20 +188,20 @@ fun TaskDetailScreen(
                 // TASK INFO CARD
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             // Project badge
                             Surface(
-                                color = Color(0xFF4A148C).copy(alpha = 0.3f),
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
                                     task!!.projectTitle,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    fontSize = 12.sp,
-                                    color = Color.White.copy(alpha = 0.9f)
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
                                 )
                             }
 
@@ -209,9 +209,9 @@ fun TaskDetailScreen(
 
                             Text(
                                 task!!.title,
-                                fontSize = 24.sp,
+                                style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
 
                             Spacer(Modifier.height(8.dp))
@@ -219,8 +219,8 @@ fun TaskDetailScreen(
                             if (task!!.description.isNotEmpty()) {
                                 Text(
                                     task!!.description,
-                                    fontSize = 14.sp,
-                                    color = Color.White.copy(alpha = 0.8f)
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                                 )
                             }
 
@@ -232,13 +232,13 @@ fun TaskDetailScreen(
                                     Icon(
                                         Icons.Default.CalendarToday,
                                         contentDescription = null,
-                                        tint = if (isOverdue) Color.Red else Color.White.copy(alpha = 0.7f),
+                                        tint = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         "Due: ${formatter.format(date)}",
-                                        color = if (isOverdue) Color.Red else Color.White.copy(alpha = 0.7f),
+                                        color = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontWeight = if (isOverdue) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
@@ -250,21 +250,21 @@ fun TaskDetailScreen(
                 // UPDATE PROGRESS CARD
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
                                 "Update Progress",
-                                fontSize = 18.sp,
+                                style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
 
                             Spacer(Modifier.height(16.dp))
 
                             // Status dropdown
-                            Text("Status", fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f))
+                            Text("Status", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
 
                             var statusExpanded by remember { mutableStateOf(false) }
@@ -286,8 +286,8 @@ fun TaskDetailScreen(
                                         .menuAnchor()
                                         .fillMaxWidth(),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White
+                                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                                     )
                                 )
                                 ExposedDropdownMenu(
@@ -328,8 +328,8 @@ fun TaskDetailScreen(
                             // Progress slider
                             Text(
                                 "Progress: $selectedProgress%",
-                                fontSize = 14.sp,
-                                color = Color.White.copy(alpha = 0.7f)
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(Modifier.height(8.dp))
                             Slider(
@@ -347,8 +347,8 @@ fun TaskDetailScreen(
                                 valueRange = 0f..100f,
                                 steps = 19,
                                 colors = SliderDefaults.colors(
-                                    thumbColor = Color(0xFF4A148C),
-                                    activeTrackColor = Color(0xFF4A148C)
+                                    thumbColor = MaterialTheme.colorScheme.primary,
+                                    activeTrackColor = MaterialTheme.colorScheme.tertiary
                                 )
                             )
 
@@ -399,9 +399,9 @@ fun TaskDetailScreen(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A148C))
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                             ) {
-                                Text("Save Changes", color = Color.White)
+                                Text("Save Changes", color = MaterialTheme.colorScheme.onTertiary)
                             }
                         }
                     }
@@ -411,7 +411,7 @@ fun TaskDetailScreen(
                 // PHOTOS SECTION
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -422,18 +422,18 @@ fun TaskDetailScreen(
                             ) {
                                 Text(
                                     "Photos (${photos.size})",
-                                    fontSize = 18.sp,
+                                    style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 IconButton(onClick = { imagePicker.launch("image/*") }) {
-                                    Icon(Icons.Default.AddAPhoto, tint = Color(0xFF4A148C), contentDescription = "Add Photo")
+                                    Icon(Icons.Default.AddAPhoto, tint = MaterialTheme.colorScheme.primary, contentDescription = "Add Photo")
                                 }
                             }
 
                             if (photos.isEmpty()) {
                                 Spacer(Modifier.height(8.dp))
-                                Text("No photos yet", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+                                Text("No photos yet", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium)
                             } else {
                                 Spacer(Modifier.height(12.dp))
                                 photos.chunked(3).forEach { rowPhotos ->
@@ -447,7 +447,7 @@ fun TaskDetailScreen(
                                                     .weight(1f)
                                                     .aspectRatio(1f)
                                                     .clip(RoundedCornerShape(8.dp))
-                                                    .background(Color.Gray.copy(alpha = 0.3f))
+                                                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
                                             ) {
                                                 val bitmap = remember(base64) { ImageUtils.base64ToBitmap(base64) }
                                                 if (bitmap != null) {
@@ -475,15 +475,15 @@ fun TaskDetailScreen(
                 // COMMENTS SECTION
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF2C2C2C)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
                                 "Comments (${comments.size})",
-                                fontSize = 18.sp,
+                                style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
 
                             Spacer(Modifier.height(16.dp))
@@ -492,13 +492,13 @@ fun TaskDetailScreen(
                             OutlinedTextField(
                                 value = newComment,
                                 onValueChange = { newComment = it },
-                                placeholder = { Text("Add a comment...", color = Color.White.copy(alpha = 0.5f)) },
+                                placeholder = { Text("Add a comment...", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)) },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedBorderColor = Color(0xFF4A148C),
-                                    unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.primary
                                 ),
                                 trailingIcon = {
                                     IconButton(
@@ -530,7 +530,7 @@ fun TaskDetailScreen(
                                         },
                                         enabled = newComment.isNotBlank()
                                     ) {
-                                        Icon(Icons.Default.Send, tint = Color(0xFF4A148C), contentDescription = "Send")
+                                        Icon(Icons.Default.Send, tint = MaterialTheme.colorScheme.primary, contentDescription = "Send")
                                     }
                                 }
                             )
@@ -539,7 +539,7 @@ fun TaskDetailScreen(
 
                             // Comments list
                             if (comments.isEmpty()) {
-                                Text("No comments yet", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+                                Text("No comments yet", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                     }
@@ -559,23 +559,23 @@ fun TaskDetailScreen(
                                 Text(
                                     comment.userName,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF4A148C),
-                                    fontSize = 14.sp
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
                                 comment.createdAt?.toDate()?.let { date ->
                                     val formatter = SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault())
                                     Text(
                                         formatter.format(date),
-                                        fontSize = 12.sp,
-                                        color = Color.White.copy(alpha = 0.5f)
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                     )
                                 }
                             }
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 comment.text,
-                                color = Color.White.copy(alpha = 0.9f),
-                                fontSize = 14.sp
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
                     }

@@ -20,9 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.cpms.ui.theme.AddProject
-import com.example.cpms.ui.theme.DarkSurface
-import com.example.cpms.ui.theme.TextWhite
 import com.example.cpms.utils.NotificationHelper
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -52,7 +49,6 @@ fun AssignTaskPopup(
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
 
     LaunchedEffect(Unit) {
-        // Get company ID if not provided
         val actualCompanyId = if (companyId.isBlank()) {
             val userDoc = FirebaseFirestore.getInstance()
                 .collection("users")
@@ -64,7 +60,6 @@ fun AssignTaskPopup(
             companyId
         }
 
-        // Get project and task titles
         val projectDoc = FirebaseFirestore.getInstance()
             .collection("companies")
             .document(actualCompanyId)
@@ -85,7 +80,6 @@ fun AssignTaskPopup(
             .await()
         taskTitle = taskDoc.getString("title") ?: "Task"
 
-        // Get staff members from company
         val membersSnapshot = FirebaseFirestore.getInstance()
             .collection("companies")
             .document(actualCompanyId)
@@ -121,15 +115,17 @@ fun AssignTaskPopup(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.7f),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface)
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Header
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(AddProject)
+                        .background(MaterialTheme.colorScheme.primary)
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -138,10 +134,14 @@ fun AssignTaskPopup(
                         "Assign Task",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = "Close",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
                 }
 
@@ -150,7 +150,9 @@ fun AssignTaskPopup(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = AddProject)
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 } else if (staffMembers.isEmpty()) {
                     Box(
@@ -159,7 +161,7 @@ fun AssignTaskPopup(
                     ) {
                         Text(
                             "No staff members found",
-                            color = TextWhite.copy(alpha = 0.7f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 } else {
@@ -176,7 +178,6 @@ fun AssignTaskPopup(
                                     .clickable {
                                         scope.launch {
                                             try {
-                                                // Update task assignment
                                                 FirebaseFirestore
                                                     .getInstance()
                                                     .collection("companies")
@@ -188,7 +189,6 @@ fun AssignTaskPopup(
                                                     .update("assignedTo", staff.uid)
                                                     .await()
 
-                                                // Send notification to the staff member
                                                 NotificationHelper.sendTaskAssignmentNotification(
                                                     userId = staff.uid,
                                                     projectTitle = projectTitle,
@@ -196,7 +196,6 @@ fun AssignTaskPopup(
                                                     projectId = projectId,
                                                     taskId = taskId
                                                 )
-
 
                                                 onDismiss()
                                             } catch (e: Exception) {
@@ -206,10 +205,11 @@ fun AssignTaskPopup(
                                     },
                                 colors = CardDefaults.cardColors(
                                     containerColor = if (isAssigned)
-                                        AddProject.copy(alpha = 0.3f)
+                                        MaterialTheme.colorScheme.primaryContainer
                                     else
-                                        Color(0xFF2C2C2C)
-                                )
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                ),
+                                shape = RoundedCornerShape(12.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -222,23 +222,31 @@ fun AssignTaskPopup(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Icon(
-                                            Icons.Default.Person,
-                                            contentDescription = null,
-                                            tint = AddProject,
-                                            modifier = Modifier.size(40.dp)
-                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                                            modifier = Modifier.size(48.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Default.Person,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(28.dp)
+                                                )
+                                            }
+                                        }
                                         Spacer(Modifier.width(12.dp))
                                         Column {
                                             Text(
                                                 "${staff.firstName} ${staff.lastName}",
                                                 fontWeight = FontWeight.Bold,
-                                                color = TextWhite,
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 fontSize = 16.sp
                                             )
                                             Text(
                                                 staff.email,
-                                                color = TextWhite.copy(alpha = 0.7f),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 fontSize = 14.sp
                                             )
                                         }
@@ -248,8 +256,8 @@ fun AssignTaskPopup(
                                         Icon(
                                             Icons.Default.CheckCircle,
                                             contentDescription = "Assigned",
-                                            tint = Color(0xFF4CAF50),
-                                            modifier = Modifier.size(24.dp)
+                                            tint = Color(0xFF10B981),
+                                            modifier = Modifier.size(28.dp)
                                         )
                                     }
                                 }
