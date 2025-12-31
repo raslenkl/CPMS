@@ -21,6 +21,7 @@ import androidx.compose.ui.window.Dialog
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -234,12 +235,24 @@ fun AddTaskPopup(
                                     .add(taskData)
                                     .addOnSuccessListener {
                                         Toast.makeText(context, "Task added!", Toast.LENGTH_SHORT).show()
+
+                                        // ✅ ADD THIS - Auto-update project progress
+                                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                                            try {
+                                                com.example.cpms.utils.ProgressCalculator.calculateAndUpdate(companyId, projectId)
+                                            } catch (e: Exception) {
+                                                println("Progress update error: ${e.message}")
+                                            }
+                                        }
+
                                         onDismiss()
                                     }
+
                                     .addOnFailureListener { e ->
                                         error = "Failed: ${e.message}"
                                         loading = false
                                     }
+
                             }
                             .addOnFailureListener {
                                 error = "Failed to load user"

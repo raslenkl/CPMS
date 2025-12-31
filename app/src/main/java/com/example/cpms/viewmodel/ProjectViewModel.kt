@@ -11,6 +11,7 @@ import android.content.Context
 import com.example.cpms.data.ProjectRepository
 import com.example.cpms.utils.ImageUtils
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class ProjectViewModel : ViewModel() {
     private val _projects = mutableStateListOf<Map<String, Any>>()
@@ -112,10 +113,36 @@ class ProjectViewModel : ViewModel() {
 
     fun deleteTask(projectId: String, taskId: String) {
         viewModelScope.launch {
+            // ✅ ADD THIS - Get companyId first
+            val uid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+            val companyId = if (uid != null) {
+                try {
+                    val userDoc = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                        .collection("users")
+                        .document(uid)
+                        .get()
+                        .await()
+                    userDoc.getString("companyId")
+                } catch (e: Exception) {
+                    null
+                }
+            } else null
+
             ProjectRepository.deleteTask(
                 projectId = projectId,
                 taskId = taskId,
-                onSuccess = { /* Listener removes */ },
+                onSuccess = {
+                    // ✅ ADD THIS - Auto-update project progress after delete
+                    if (companyId != null) {
+                        viewModelScope.launch {
+                            try {
+                                com.example.cpms.utils.ProgressCalculator.calculateAndUpdate(companyId, projectId)
+                            } catch (e: Exception) {
+                                println("Progress update error: ${e.message}")
+                            }
+                        }
+                    }
+                },
                 onFailure = { }
             )
         }

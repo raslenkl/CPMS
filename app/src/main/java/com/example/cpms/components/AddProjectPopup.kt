@@ -198,6 +198,7 @@ fun AddProjectPopup(
                                     "client" to client,
                                     "status" to status,
                                     "progress" to progress,
+                                    "autoCalculateProgress" to true,  // ← ADD THIS
                                     "createdAt" to Timestamp.now()
                                 )
 

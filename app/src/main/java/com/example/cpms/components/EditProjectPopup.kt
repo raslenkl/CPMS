@@ -1,5 +1,5 @@
+// components/EditProjectPopup.kt
 package com.example.cpms.components
-
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
@@ -18,6 +18,7 @@ import androidx.compose.ui.window.Dialog
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -42,6 +43,22 @@ fun EditProjectPopup(
     val db = FirebaseFirestore.getInstance()
     val calendar = Calendar.getInstance()
 
+    // Auto-calculate progress based on tasks - READ FROM FIREBASE
+    var autoCalculateProgress by remember {
+        mutableStateOf(projectData["autoCalculateProgress"] as? Boolean ?: true)
+    }
+
+    // Track if we need to recalculate when switching to auto
+    var needsRecalculation by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val dueDateTimestamp = projectData["dueDate"] as? Timestamp
+        if (dueDateTimestamp != null) {
+            val date = dueDateTimestamp.toDate()
+            val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            dueDateStr = formatter.format(date)
+        }
+    }
+
     // Initialize due date if it exists
     LaunchedEffect(Unit) {
         val dueDateTimestamp = projectData["dueDate"] as? Timestamp
@@ -54,9 +71,6 @@ fun EditProjectPopup(
 
     val statusOptions = listOf("planning", "ongoing", "completed", "on_hold")
     var statusExpanded by remember { mutableStateOf(false) }
-
-    // Auto-calculate progress based on tasks
-    var autoCalculateProgress by remember { mutableStateOf(true) }
 
     fun showDatePicker() {
         android.app.DatePickerDialog(
@@ -216,7 +230,13 @@ fun EditProjectPopup(
                             )
                             Switch(
                                 checked = autoCalculateProgress,
-                                onCheckedChange = { autoCalculateProgress = it },
+                                onCheckedChange = { newValue ->
+                                    autoCalculateProgress = newValue
+                                    // If switching TO auto mode, mark for recalculation
+                                    if (newValue) {
+                                        needsRecalculation = true
+                                    }
+                                },
                                 colors = SwitchDefaults.colors(
                                     checkedThumbColor = MaterialTheme.colorScheme.primary,
                                     checkedTrackColor = MaterialTheme.colorScheme.primaryContainer
@@ -325,6 +345,20 @@ fun EditProjectPopup(
                                     .document(projectId)
                                     .update(updateData)
                                     .addOnSuccessListener {
+                                        // If we switched to auto mode, recalculate now
+                                        if (autoCalculateProgress && needsRecalculation) {
+                                            kotlinx.coroutines.GlobalScope.launch {
+                                                try {
+                                                    com.example.cpms.utils.ProgressCalculator.calculateAndUpdate(
+                                                        companyId,
+                                                        projectId
+                                                    )
+                                                } catch (e: Exception) {
+                                                    println("Recalc error: ${e.message}")
+                                                }
+                                            }
+                                        }
+
                                         Toast.makeText(
                                             context,
                                             "Project updated successfully!",

@@ -29,6 +29,7 @@ import androidx.navigation.NavController
 import com.example.cpms.ui.theme.*
 import com.example.cpms.utils.ImageUtils
 import com.example.cpms.utils.NotificationHelper.sendPushNotification
+import com.example.cpms.utils.ProgressCalculator
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -371,6 +372,7 @@ fun TaskDetailScreen(
                                                         "progress" to selectedProgress
                                                     )
                                                 ).await()
+                                            ProgressCalculator.calculateAndUpdate(companyId, projectId)
 
                                             // Send notification to owner if task is completed
                                             if (!wasCompleted && isNowCompleted) {
