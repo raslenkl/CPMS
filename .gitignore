@@ -1,15 +1,24 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+# Gradle files
+.gradle/
+build/
+*.apk
+*.ap_
+*.dex
+
+# Android Studio
+.idea/
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+*.iml
+*.iws
+*.ipr
 local.properties
+
+# Build output
+bin/
+gen/
+
+# Node modules (if using any)
+node_modules/
+
+# Firebase config (KEEP THIS SECRET!)
+google-services.json
